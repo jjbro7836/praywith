@@ -32,6 +32,13 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
+          title: t.tabBible,
+          tabBarIcon: tabIcon('book', 'book-outline'),
+        }}
+      />
+      <Tabs.Screen
+        name="prayers"
+        options={{
           title: t.tabFeed,
           tabBarIcon: tabIcon('heart', 'heart-outline'),
         }}

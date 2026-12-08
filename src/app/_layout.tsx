@@ -45,6 +45,7 @@ function SessionGate() {
           <Stack.Screen name="group/[id]" options={{ title: '', headerBackTitle: t.back }} />
           <Stack.Screen name="group-new" options={{ presentation: 'modal', title: t.createGroup }} />
           <Stack.Screen name="join" options={{ presentation: 'modal', title: t.joinGroup }} />
+          <Stack.Screen name="bible-picker" options={{ presentation: 'modal', title: t.pickBook }} />
         </Stack>
       </GroupsProvider>
     </ActivityProvider>

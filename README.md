@@ -24,6 +24,10 @@
 - 기도제목을 그룹에만 공개 / 전체 공개 중 골라 올리기 (그룹이 있으면 기본값은 첫 그룹)
 - 기도 탭에서 그룹별로 모아 보기, 그룹 화면, 그룹 나가기
 
+말씀 (베타)
+- 첫 탭. 개역한글 전체를 한 화면에 한 절씩 위로 넘기며 읽기, 책·장 고르기, 읽던 위치 기억
+- 본문 대조 결과: `docs/bible-crosscheck.md`, 데이터 만들기: `scripts/build_bible.py`
+
 ## 처음 한 번 설정
 1. Supabase 대시보드 > **SQL Editor**에 `supabase/migrations/` 안의 SQL 파일을 **날짜 순서대로** 하나씩 붙여넣고 **Run** (이미 실행한 파일은 건너뛰어도 되고, 다시 실행해도 안전)
 2. Supabase 대시보드 > **Authentication > Sign In / Providers**에서 **Allow anonymous sign-ins** 켜기
