@@ -77,12 +77,11 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   plus: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 8,
   },
 });
