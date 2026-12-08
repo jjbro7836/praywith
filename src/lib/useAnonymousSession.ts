@@ -22,27 +22,25 @@ export function useAnonymousSession() {
     setLoading(true);
     setError(null);
     const { data } = await supabase.auth.getSession();
-    if (data.session) {
-      setSession(data.session);
-      setLoading(false);
-      return;
+    let current = data.session;
+    if (!current) {
+      const { data: signIn, error: signInError } = await supabase.auth.signInAnonymously();
+      if (signInError || !signIn.session) {
+        setError(signInError?.message ?? 'sign-in failed');
+        setLoading(false);
+        return;
+      }
+      current = signIn.session;
     }
-    const { data: signIn, error: signInError } = await supabase.auth.signInAnonymously();
-    if (signInError || !signIn.session) {
-      setError(signInError?.message ?? 'sign-in failed');
-      setLoading(false);
-      return;
-    }
-    setSession(signIn.session);
-    // 해외 대비: 처음 들어온 사용자의 언어·지역·시간대를 프로필에 기록
-    await supabase
-      .from('profiles')
-      .update({
-        locale: deviceLanguageTag,
-        country_code: deviceRegionCode && /^[A-Z]{2}$/.test(deviceRegionCode) ? deviceRegionCode : null,
-        time_zone: getCalendars()[0]?.timeZone ?? null,
-      })
-      .eq('id', signIn.session.user.id);
+    setSession(current);
+    // 프로필이 없으면 만들고, 해외 대비로 언어·지역·시간대를 기록
+    await supabase.from('profiles').upsert({
+      id: current.user.id,
+      locale: deviceLanguageTag,
+      country_code:
+        deviceRegionCode && /^[A-Z]{2}$/.test(deviceRegionCode) ? deviceRegionCode : null,
+      time_zone: getCalendars()[0]?.timeZone ?? null,
+    });
     setLoading(false);
   }, []);
 

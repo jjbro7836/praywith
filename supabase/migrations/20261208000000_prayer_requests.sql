@@ -28,6 +28,11 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- 이 SQL보다 먼저 앱을 켜서 이미 만들어진 계정에도 프로필 채우기
+insert into public.profiles (id)
+select id from auth.users
+on conflict do nothing;
+
 -- 2) 기도제목
 create table if not exists public.prayer_requests (
   id uuid primary key default gen_random_uuid(),
@@ -63,6 +68,10 @@ alter table public.prayers enable row level security;
 drop policy if exists "profiles: read all" on public.profiles;
 create policy "profiles: read all" on public.profiles
   for select to authenticated using (true);
+
+drop policy if exists "profiles: insert own" on public.profiles;
+create policy "profiles: insert own" on public.profiles
+  for insert to authenticated with check (id = (select auth.uid()));
 
 drop policy if exists "profiles: update own" on public.profiles;
 create policy "profiles: update own" on public.profiles

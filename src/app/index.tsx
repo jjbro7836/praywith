@@ -35,11 +35,11 @@ export default function PrayerFeedScreen() {
   const { session, error: authError, loading: authLoading, retry } = useAnonymousSession();
   const [items, setItems] = useState<PrayerItem[]>([]);
   const [refreshing, setRefreshing] = useState(false);
-  const [loadError, setLoadError] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [hideName, setHideName] = useState(false);
   const [posting, setPosting] = useState(false);
-  const [postError, setPostError] = useState(false);
+  const [postError, setPostError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setRefreshing(true);
@@ -48,7 +48,7 @@ export default function PrayerFeedScreen() {
       .select('*')
       .order('created_at', { ascending: false })
       .limit(50);
-    setLoadError(Boolean(error));
+    setLoadError(error ? error.message : null);
     if (data) setItems(data as PrayerItem[]);
     setRefreshing(false);
   }, []);
@@ -61,13 +61,13 @@ export default function PrayerFeedScreen() {
     const content = draft.trim();
     if (!content || posting) return;
     setPosting(true);
-    setPostError(false);
+    setPostError(null);
     const { error } = await supabase
       .from('prayer_requests')
       .insert({ content, language: deviceLanguageTag, is_anonymous: hideName });
     setPosting(false);
     if (error) {
-      setPostError(true);
+      setPostError(error.message);
       return;
     }
     setDraft('');
@@ -145,9 +145,9 @@ export default function PrayerFeedScreen() {
                     <Text style={styles.buttonText}>{posting ? t.posting : t.post}</Text>
                   </Pressable>
                 </View>
-                {postError && <Text style={styles.error}>{t.postError}</Text>}
+                {postError && <Text style={styles.error}>{`${t.postError}\n(${postError})`}</Text>}
               </View>
-              {loadError && <Text style={styles.error}>{t.loadError}</Text>}
+              {loadError && <Text style={styles.error}>{`${t.loadError}\n(${loadError})`}</Text>}
             </View>
           }
           ListEmptyComponent={
