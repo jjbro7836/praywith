@@ -1,0 +1,39 @@
+# PrayWith
+
+함께 기도하는 크리스천 SNS 앱. Expo(React Native) + Supabase.
+
+## 지금 되는 것 (1주차)
+- 가입 없이 익명 계정으로 바로 시작 (나중에 애플·구글 로그인과 합침)
+- 기도제목 올리기 (이름 숨기기 선택)
+- 최신 기도제목 목록 보기, 당겨서 새로고침
+- "기도할게요" 누르기와 기도한 사람 수
+- 한국어/영어 자동 전환 (기기 언어 기준), 작성 언어·사용자 지역·시간대 저장
+
+## 처음 한 번 설정
+1. Supabase 대시보드 > **SQL Editor**에 `supabase/migrations/` 안의 SQL 파일 내용을 붙여넣고 **Run**
+2. Supabase 대시보드 > **Authentication > Sign In / Providers**에서 **Allow anonymous sign-ins** 켜기
+3. `.env.example`을 복사해 `.env`를 만들고 Project URL과 publishable key 입력
+
+## 폰에서 실행하기
+컴퓨터(맥)에 [Node.js LTS](https://nodejs.org)가 설치돼 있어야 해요.
+
+```bash
+git clone https://github.com/jjbro7836/praywith.git
+cd praywith
+npm install
+npx expo start
+```
+
+화면에 QR 코드가 나오면,
+- 아이폰: 기본 카메라 앱으로 QR을 비추면 Expo Go에서 열려요
+- 안드로이드: Expo Go 앱의 "Scan QR code"로 찍어요
+
+폰과 컴퓨터가 같은 와이파이에 있어야 해요. 안 되면 `npx expo start --tunnel`로 실행해보세요.
+
+## 폴더 구조
+- `src/app/` 화면 (파일 하나가 화면 하나, Expo Router)
+- `src/lib/` Supabase 연결, 다국어 문구, 익명 로그인
+- `supabase/migrations/` 데이터베이스 구조와 보안 규칙(SQL)
+
+## 앱 정보
+- 번들 ID: `com.praywith.app` (iOS, Android 동일)
