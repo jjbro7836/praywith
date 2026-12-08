@@ -233,7 +233,13 @@ export default function PrayerDetailScreen() {
         {/* 근황 */}
         {(updates.length > 0 || item.is_mine) && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{t.updatesTitle}</Text>
+            <View>
+              <View style={styles.titleRow}>
+                <Text style={styles.sectionTitle}>{t.updatesTitle}</Text>
+                <Text style={styles.tag}>{t.updatesTag}</Text>
+              </View>
+              <Text style={styles.muted}>{t.updatesHint}</Text>
+            </View>
             {updates.map((u) => (
               <Pressable
                 key={u.id}
@@ -289,7 +295,10 @@ export default function PrayerDetailScreen() {
 
         {/* 한마디 */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t.messagesTitle}</Text>
+          <View>
+            <Text style={styles.sectionTitle}>{t.messagesTitle}</Text>
+            <Text style={styles.muted}>{t.messagesHint}</Text>
+          </View>
           {!item.is_mine && !item.prayed_by_me && <Text style={styles.muted}>{t.prayFirst}</Text>}
           {item.prayed_by_me && editingMessage && (
             <View style={styles.inputCard}>
@@ -377,6 +386,17 @@ const styles = StyleSheet.create({
   },
   section: { gap: 10 },
   sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  tag: {
+    backgroundColor: '#EDF2FF',
+    color: colors.primary,
+    fontSize: 11,
+    fontWeight: '700',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+    overflow: 'hidden',
+  },
   update: {
     backgroundColor: colors.card,
     borderRadius: 12,
