@@ -47,8 +47,8 @@ PrayWith(이하 "앱")는 함께 기도하기 위한 서비스입니다. 기도�
 
 ## 7. 연락처
 
-- 운영자: [운영자 이름]
-- 이메일: [문의 이메일]
+- 운영자: 정재형
+- 이메일: checkboy7836@gmail.com
 
 이 방침이 바뀌면 앱과 이 페이지에 미리 알립니다.
 
@@ -88,5 +88,5 @@ Children under 14 may not use the app without a parent's or guardian's consent.
 
 ## 6. Contact
 
-- Operator: [Operator name]
-- Email: [Contact email]
+- Operator: Jaehyeong Jeong
+- Email: checkboy7836@gmail.com
