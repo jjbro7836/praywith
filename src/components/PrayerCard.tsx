@@ -18,8 +18,10 @@ export function PrayerCard(props: {
   onTogglePray?: (item: PrayerItem) => void;
   /** 예: "+2명 새로 기도", "새 근황" */
   badge?: string | null;
+  /** 그룹 화면 안에서는 그룹 이름을 다시 보여줄 필요 없음 */
+  hideGroup?: boolean;
 }) {
-  const { item, onTogglePray, badge } = props;
+  const { item, onTogglePray, badge, hideGroup } = props;
   const meta = [
     item.update_count > 0 ? t.updateCount(item.update_count) : null,
     item.message_count > 0 ? t.messageCount(item.message_count) : null,
@@ -40,6 +42,11 @@ export function PrayerCard(props: {
           </Text>
           {badge ? <Text style={styles.newBadge}>{badge}</Text> : null}
         </View>
+        {!hideGroup && item.group_name ? (
+          <Text style={styles.group} numberOfLines={1}>
+            {t.groupChip(item.group_name)}
+          </Text>
+        ) : null}
         {item.answered_at && (
           <Text style={styles.answered}>🙌 {t.answeredOn(formatDay(item.answered_at))}</Text>
         )}
@@ -68,6 +75,7 @@ const styles = StyleSheet.create({
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   footerText: { gap: 2, flexShrink: 1 },
   muted: { fontSize: 13, color: colors.muted, fontWeight: '400' },
+  group: { fontSize: 12, color: colors.primary, fontWeight: '600', marginTop: -4 },
   answered: {
     alignSelf: 'flex-start',
     backgroundColor: colors.answeredBg,

@@ -15,6 +15,19 @@ export type PrayerItem = {
   answered_at: string | null;
   edited_at: string | null;
   created_at: string;
+  visibility: 'public' | 'group';
+  group_id: string | null;
+  group_name: string | null;
+};
+
+/** my_groups 뷰 한 줄 (내가 속한 그룹) */
+export type Group = {
+  id: string;
+  name: string;
+  invite_code: string;
+  created_at: string;
+  role: 'owner' | 'member';
+  member_count: number;
 };
 
 /** prayer_updates 한 줄 (근황) */

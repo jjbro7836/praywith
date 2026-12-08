@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useGroups } from '../../lib/groups';
 import { t } from '../../lib/i18n';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
@@ -12,6 +14,13 @@ const MAX_NAME = 30;
 /** 나: 지금은 닉네임만. 사진·교회 등 프로필은 1차(1월)에 추가 */
 export default function MeScreen() {
   const session = useSession();
+  const { groups, refresh: refreshGroups } = useGroups();
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshGroups();
+    }, [refreshGroups]),
+  );
   const [name, setName] = useState('');
   const [savedName, setSavedName] = useState('');
   const [saving, setSaving] = useState(false);
@@ -85,6 +94,30 @@ export default function MeScreen() {
           {message && <Text style={styles.ok}>{message}</Text>}
           {error && <Text style={styles.error}>{`${t.postError}\n(${error})`}</Text>}
         </View>
+        <View style={styles.card}>
+          <Text style={styles.label}>{t.myGroups}</Text>
+          {groups.length === 0 && <Text style={styles.hint}>{t.noGroups}</Text>}
+          {groups.map((g) => (
+            <Pressable
+              key={g.id}
+              style={styles.groupRow}
+              onPress={() => router.push({ pathname: '/group/[id]', params: { id: g.id } })}
+            >
+              <Text style={styles.groupName} numberOfLines={1}>
+                👥 {g.name}
+              </Text>
+              <Text style={styles.hint}>{t.members(g.member_count)} ›</Text>
+            </Pressable>
+          ))}
+          <View style={styles.groupButtons}>
+            <Pressable style={styles.outline} onPress={() => router.push('/group-new')}>
+              <Text style={styles.outlineText}>＋ {t.createGroup}</Text>
+            </Pressable>
+            <Pressable style={styles.outline} onPress={() => router.push('/join')}>
+              <Text style={styles.outlineText}>{t.joinGroup}</Text>
+            </Pressable>
+          </View>
+        </View>
         <Text style={styles.hint}>{t.anonymousAccount}</Text>
       </ScrollView>
     </SafeAreaView>
@@ -114,4 +147,24 @@ const styles = StyleSheet.create({
   hint: { fontSize: 13, color: colors.muted, lineHeight: 19 },
   ok: { fontSize: 13, color: colors.answered },
   error: { color: colors.danger, fontSize: 13 },
+  groupRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  groupName: { flexShrink: 1, fontSize: 16, color: colors.text, fontWeight: '600' },
+  groupButtons: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  outline: {
+    flex: 1,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: 12,
+    paddingVertical: 11,
+  },
+  outlineText: { color: colors.primary, fontWeight: '600', fontSize: 14 },
 });

@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Centered } from '../components/Centered';
 import { ActivityProvider } from '../lib/activity';
+import { GroupsProvider } from '../lib/groups';
 import { t } from '../lib/i18n';
 import { SessionProvider, useSessionState } from '../lib/session';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -30,17 +31,22 @@ function SessionGate() {
 
   return (
     <ActivityProvider key={session.user.id}>
-      <Stack
-        screenOptions={{
-          headerTintColor: colors.primary,
-          headerTitleStyle: { color: colors.text },
-          contentStyle: { backgroundColor: colors.background },
-        }}
-      >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="prayer/[id]" options={{ title: t.detail, headerBackTitle: t.tabFeed }} />
-        <Stack.Screen name="write" options={{ presentation: 'modal', title: t.write }} />
-      </Stack>
+      <GroupsProvider>
+        <Stack
+          screenOptions={{
+            headerTintColor: colors.primary,
+            headerTitleStyle: { color: colors.text },
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        >
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="prayer/[id]" options={{ title: t.detail, headerBackTitle: t.back }} />
+          <Stack.Screen name="write" options={{ presentation: 'modal', title: t.write }} />
+          <Stack.Screen name="group/[id]" options={{ title: '', headerBackTitle: t.back }} />
+          <Stack.Screen name="group-new" options={{ presentation: 'modal', title: t.createGroup }} />
+          <Stack.Screen name="join" options={{ presentation: 'modal', title: t.joinGroup }} />
+        </Stack>
+      </GroupsProvider>
     </ActivityProvider>
   );
 }
