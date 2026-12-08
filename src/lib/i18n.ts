@@ -102,6 +102,13 @@ const strings = {
     leaveConfirm: (name: string) => `'${name}' 그룹에서 나갈까요?`,
     leaveBody: '이 그룹에만 보이는 기도제목을 더는 볼 수 없어요. 초대 코드로 다시 들어올 수 있어요.',
     groupNotFound: '그룹을 찾을 수 없어요. 나갔거나 삭제되었을 수 있어요.',
+    // 계정·정책
+    privacyPolicy: '개인정보처리방침',
+    deleteAccount: '내 정보와 기록 모두 삭제',
+    deleteAccountTitle: '정말 모두 삭제할까요?',
+    deleteAccountBody:
+      '닉네임, 올린 기도제목, 근황, 한마디, 기도 기록, 그룹 참여가 모두 지워지고 되돌릴 수 없어요. 내가 방장인 그룹은 다른 멤버에게 넘어가요.',
+    deleteAccountConfirm: '모두 삭제',
     // 오류·상태
     loadError: '불러오지 못했어요.',
     postError: '저장하지 못했어요. 다시 시도해주세요.',
@@ -204,6 +211,12 @@ const strings = {
     leaveConfirm: (name: string) => `Leave '${name}'?`,
     leaveBody: "You won't see this group's prayer requests anymore. You can rejoin with the invite code.",
     groupNotFound: "Couldn't find this group. You may have left, or it was deleted.",
+    privacyPolicy: 'Privacy policy',
+    deleteAccount: 'Delete my data and account',
+    deleteAccountTitle: 'Delete everything?',
+    deleteAccountBody:
+      "Your nickname, prayer requests, updates, notes, prayers and group memberships will be permanently deleted. Groups you own will pass to another member.",
+    deleteAccountConfirm: 'Delete everything',
     loadError: "Couldn't load.",
     postError: "Couldn't save. Please try again.",
     notConfigured: 'Supabase settings (.env) are missing.',

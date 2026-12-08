@@ -2,9 +2,15 @@ import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatDate, formatDay, t } from '../lib/i18n';
-import { colors } from '../lib/theme';
+import { cardShadow, colors } from '../lib/theme';
 import type { PrayerItem } from '../lib/types';
+import { Avatar } from './Avatar';
 import { PrayButton } from './PrayButton';
+
+/** 동그라미에 쓸 이름 (익명이면 없음) */
+export function avatarName(item: Pick<PrayerItem, 'is_anonymous' | 'author_name'>) {
+  return item.is_anonymous ? null : item.author_name;
+}
 
 export function authorLabel(item: Pick<PrayerItem, 'is_mine' | 'is_anonymous' | 'author_name'>) {
   if (item.is_mine) return t.me;
@@ -33,20 +39,19 @@ export function PrayerCard(props: {
     <Link href={{ pathname: '/prayer/[id]', params: { id: item.id } }} asChild>
       <Pressable style={styles.card}>
         <View style={styles.headerRow}>
-          <Text style={styles.author} numberOfLines={1}>
-            {authorLabel(item)}
-            <Text style={styles.muted}>
-              {'  ·  ' + formatDate(item.created_at)}
-              {item.edited_at ? ` · ${t.edited}` : ''}
+          <Avatar name={avatarName(item)} />
+          <View style={styles.authorBox}>
+            <Text style={styles.author} numberOfLines={1}>
+              {authorLabel(item)}
             </Text>
-          </Text>
+            <Text style={styles.muted} numberOfLines={1}>
+              {formatDate(item.created_at)}
+              {item.edited_at ? ` · ${t.edited}` : ''}
+              {!hideGroup && item.group_name ? `  ·  ${t.groupChip(item.group_name)}` : ''}
+            </Text>
+          </View>
           {badge ? <Text style={styles.newBadge}>{badge}</Text> : null}
         </View>
-        {!hideGroup && item.group_name ? (
-          <Text style={styles.group} numberOfLines={1}>
-            {t.groupChip(item.group_name)}
-          </Text>
-        ) : null}
         {item.answered_at && (
           <Text style={styles.answered}>🙌 {t.answeredOn(formatDay(item.answered_at))}</Text>
         )}
@@ -68,14 +73,21 @@ export function PrayerCard(props: {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 16, padding: 16, gap: 10 },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  author: { flexShrink: 1, fontSize: 14, fontWeight: '600', color: colors.text },
-  content: { fontSize: 16, lineHeight: 24, color: colors.text },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  card: { backgroundColor: colors.card, borderRadius: 18, padding: 16, gap: 12, ...cardShadow },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  authorBox: { flex: 1, gap: 1 },
+  author: { fontSize: 15, fontWeight: '700', color: colors.text },
+  content: { fontSize: 16, lineHeight: 25, color: colors.text },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
   footerText: { gap: 2, flexShrink: 1 },
   muted: { fontSize: 13, color: colors.muted, fontWeight: '400' },
-  group: { fontSize: 12, color: colors.primary, fontWeight: '600', marginTop: -4 },
   answered: {
     alignSelf: 'flex-start',
     backgroundColor: colors.answeredBg,

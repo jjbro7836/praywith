@@ -14,14 +14,15 @@ import {
   View,
 } from 'react-native';
 
-import { authorLabel } from '../../components/PrayerCard';
+import { Avatar } from '../../components/Avatar';
+import { authorLabel, avatarName } from '../../components/PrayerCard';
 import { PrayButton } from '../../components/PrayButton';
 import { useActivity } from '../../lib/activity';
 import { formatDate, formatDay, t } from '../../lib/i18n';
 import { setPrayed, setPrayerMessage } from '../../lib/prayers';
 import { useSession } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
-import { colors } from '../../lib/theme';
+import { cardShadow, colors } from '../../lib/theme';
 import type { PrayerItem, PrayerMessage, PrayerUpdate } from '../../lib/types';
 
 const MAX_MESSAGE = 300;
@@ -211,13 +212,17 @@ export default function PrayerDetailScreen() {
       >
         {/* 기도제목 본문 */}
         <View style={styles.card}>
-          <Text style={styles.author}>
-            {authorLabel(item)}
-            <Text style={styles.muted}>
-              {'  ·  ' + formatDate(item.created_at)}
-              {item.edited_at ? ` · ${t.edited}` : ''}
-            </Text>
-          </Text>
+          <View style={styles.authorRow}>
+            <Avatar name={avatarName(item)} size={40} />
+            <View style={styles.authorBox}>
+              <Text style={styles.authorBig}>{authorLabel(item)}</Text>
+              <Text style={styles.muted}>
+                {formatDate(item.created_at)}
+                {item.edited_at ? ` · ${t.edited}` : ''}
+                {item.group_name ? `  ·  ${t.groupChip(item.group_name)}` : ''}
+              </Text>
+            </View>
+          </View>
           {item.answered_at && (
             <Text style={styles.answered}>🙌 {t.answeredOn(formatDay(item.answered_at))}</Text>
           )}
@@ -338,10 +343,13 @@ export default function PrayerDetailScreen() {
           )}
           {messages.map((m) => (
             <View key={m.user_id} style={styles.message}>
-              <Text style={styles.author}>
-                {m.is_mine ? t.me : m.author_name || t.someone}
-                <Text style={styles.muted}>{'  ·  ' + formatDate(m.updated_at)}</Text>
-              </Text>
+              <View style={styles.authorRow}>
+                <Avatar name={m.author_name} size={28} />
+                <Text style={styles.author}>
+                  {m.is_mine ? t.me : m.author_name || t.someone}
+                  <Text style={styles.muted}>{'  ·  ' + formatDate(m.updated_at)}</Text>
+                </Text>
+              </View>
               <Text style={styles.messageText} selectable>
                 {m.message}
               </Text>
@@ -368,9 +376,12 @@ const styles = StyleSheet.create({
   loading: { marginTop: 40 },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   body: { padding: 16, gap: 20, paddingBottom: 48 },
-  card: { backgroundColor: colors.card, borderRadius: 16, padding: 16, gap: 12 },
+  card: { backgroundColor: colors.card, borderRadius: 18, padding: 18, gap: 14, ...cardShadow },
+  authorRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  authorBox: { flex: 1, gap: 1 },
+  authorBig: { fontSize: 16, fontWeight: '700', color: colors.text },
   author: { fontSize: 14, fontWeight: '600', color: colors.text },
-  content: { fontSize: 17, lineHeight: 26, color: colors.text },
+  content: { fontSize: 17, lineHeight: 27, color: colors.text },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   muted: { fontSize: 13, color: colors.muted, fontWeight: '400', lineHeight: 19 },
   answered: {
@@ -385,7 +396,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   section: { gap: 10 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+  sectionTitle: { fontSize: 17, fontWeight: '800', color: colors.text },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   tag: {
     backgroundColor: '#EDF2FF',
@@ -432,7 +443,7 @@ const styles = StyleSheet.create({
   answeredButton: { borderColor: colors.answered, backgroundColor: colors.answeredBg },
   answeredButtonText: { color: colors.answered },
   dangerText: { color: colors.danger },
-  message: { backgroundColor: colors.card, borderRadius: 12, padding: 14, gap: 6 },
+  message: { backgroundColor: colors.card, borderRadius: 14, padding: 14, gap: 8, ...cardShadow },
   messageText: { fontSize: 15, lineHeight: 22, color: colors.text },
   link: { fontSize: 13, color: colors.primary, fontWeight: '600' },
   headerAction: { color: colors.primary, fontSize: 16, fontWeight: '600' },

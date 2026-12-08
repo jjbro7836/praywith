@@ -45,6 +45,18 @@ npx expo start
 
 폰과 컴퓨터가 같은 와이파이에 있어야 해요. 안 되면 `npx expo start --tunnel`로 실행해보세요.
 
+## 스토어 테스트용 빌드 (EAS)
+`eas.json`에 설정이 있어요. `preview`는 안드로이드 설치 파일(APK)로 바로 나눠주는 용도, `production`은 TestFlight·구글 플레이 비공개 테스트에 올리는 용도예요.
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init          # 처음 한 번, Expo 프로젝트와 연결
+npx eas-cli@latest build --platform all --profile production
+npx eas-cli@latest submit --platform ios --latest
+```
+
+개인정보처리방침 원문은 `docs/privacy-policy.md`. 공개한 주소를 `src/lib/links.ts`에 넣으면 앱의 나 탭에 링크가 보여요.
+
 ## 폴더 구조
 - `src/app/` 화면 (파일 하나가 화면 하나, Expo Router). `(tabs)/` 아래가 탭 화면
 - `src/components/` 여러 화면에서 같이 쓰는 카드·버튼

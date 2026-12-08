@@ -1,11 +1,13 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useGroups } from '../../lib/groups';
 import { t } from '../../lib/i18n';
-import { useSession } from '../../lib/session';
+import { PRIVACY_POLICY_URL } from '../../lib/links';
+import { useSession, useSessionState } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { colors } from '../../lib/theme';
 
@@ -14,6 +16,7 @@ const MAX_NAME = 30;
 /** 나: 지금은 닉네임만. 사진·교회 등 프로필은 1차(1월)에 추가 */
 export default function MeScreen() {
   const session = useSession();
+  const { retry } = useSessionState();
   const { groups, refresh: refreshGroups } = useGroups();
 
   useFocusEffect(
@@ -60,6 +63,27 @@ export default function MeScreen() {
     setName(next);
     setSavedName(next);
     setMessage(t.saved);
+  };
+
+  const deleteAccount = () => {
+    Alert.alert(t.deleteAccountTitle, t.deleteAccountBody, [
+      { text: t.cancel, style: 'cancel' },
+      {
+        text: t.deleteAccountConfirm,
+        style: 'destructive',
+        onPress: async () => {
+          const { error: deleteError } = await supabase.rpc('delete_my_account');
+          if (deleteError) {
+            Alert.alert(t.postError, deleteError.message);
+            return;
+          }
+          await AsyncStorage.removeItem('praywith.seen.v1');
+          await supabase.auth.signOut({ scope: 'local' });
+          // 새 익명 계정으로 처음부터 시작
+          retry();
+        },
+      },
+    ]);
   };
 
   return (
@@ -119,6 +143,16 @@ export default function MeScreen() {
           </View>
         </View>
         <Text style={styles.hint}>{t.anonymousAccount}</Text>
+        <View style={styles.footerLinks}>
+          {PRIVACY_POLICY_URL ? (
+            <Pressable onPress={() => Linking.openURL(PRIVACY_POLICY_URL)} hitSlop={8}>
+              <Text style={styles.footerLink}>{t.privacyPolicy}</Text>
+            </Pressable>
+          ) : null}
+          <Pressable onPress={deleteAccount} hitSlop={8}>
+            <Text style={[styles.footerLink, styles.dangerLink]}>{t.deleteAccount}</Text>
+          </Pressable>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -127,7 +161,7 @@ export default function MeScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   body: { padding: 16, gap: 16 },
-  title: { fontSize: 28, fontWeight: '700', color: colors.text },
+  title: { fontSize: 30, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
   card: { backgroundColor: colors.card, borderRadius: 16, padding: 16, gap: 10 },
   label: { fontSize: 14, fontWeight: '600', color: colors.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -147,6 +181,9 @@ const styles = StyleSheet.create({
   hint: { fontSize: 13, color: colors.muted, lineHeight: 19 },
   ok: { fontSize: 13, color: colors.answered },
   error: { color: colors.danger, fontSize: 13 },
+  footerLinks: { gap: 16, marginTop: 8, alignItems: 'flex-start' },
+  footerLink: { fontSize: 14, color: colors.muted, textDecorationLine: 'underline' },
+  dangerLink: { color: colors.danger },
   groupRow: {
     flexDirection: 'row',
     alignItems: 'center',
