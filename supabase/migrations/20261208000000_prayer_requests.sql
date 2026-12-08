@@ -123,3 +123,10 @@ from public.prayer_requests r
 left join public.profiles p on p.id = r.author_id;
 
 grant select on public.prayer_feed to authenticated;
+
+-- 6) 테이블 사용 권한 (최근 Supabase 프로젝트는 자동으로 주지 않으므로 직접 부여)
+grant usage on schema public to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.prayer_requests to authenticated;
+grant select, insert, delete on public.prayers to authenticated;
+grant select on public.prayer_feed to authenticated;
