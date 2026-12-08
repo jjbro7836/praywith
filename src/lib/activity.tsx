@@ -23,6 +23,11 @@ type SeenMap = Record<string, SeenEntry>;
 
 const STORAGE_KEY = 'praywith.seen.v1';
 
+/** 내가 누른 '기도했어요'는 새 소식에서 빼고 셈 */
+function othersPrayed(item: PrayerItem) {
+  return item.prayer_count - (item.prayed_by_me ? 1 : 0);
+}
+
 type ActivityState = {
   myRequests: PrayerItem[];
   prayedRequests: PrayerItem[];
@@ -92,7 +97,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const newPrayersFor = useCallback(
-    (item: PrayerItem) => Math.max(0, item.prayer_count - (seen[item.id]?.prayers ?? 0)),
+    (item: PrayerItem) => Math.max(0, othersPrayed(item) - (seen[item.id]?.prayers ?? 0)),
     [seen],
   );
 
@@ -107,7 +112,7 @@ export function ActivityProvider({ children }: { children: ReactNode }) {
 
   const markSeen = useCallback((item: PrayerItem) => {
     const prev = seenRef.current[item.id];
-    const next: SeenEntry = { prayers: item.prayer_count, updateAt: item.last_update_at };
+    const next: SeenEntry = { prayers: othersPrayed(item), updateAt: item.last_update_at };
     if (prev && prev.prayers === next.prayers && prev.updateAt === next.updateAt) return;
     const updated = { ...seenRef.current, [item.id]: next };
     seenRef.current = updated;

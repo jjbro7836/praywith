@@ -58,9 +58,9 @@ const strings = {
     prayedSegment: '내가 기도한',
     myEmpty: '아직 올린 기도제목이 없어요.',
     prayedEmpty: '아직 기도한 기도제목이 없어요.\n기도 탭에서 함께 기도해보세요.',
-    newPrayers: (n: number) => `+${n}명 새로 기도`,
+    newPrayers: (n: number) => `새 기도 +${n}`,
     newUpdate: '새 근황',
-    newActivity: (n: number) => `새로 ${n}명이 당신을 위해 기도했어요 🙏`,
+    newActivity: (n: number) => `내 기도제목에 ${n}명이 새로 기도해줬어요 🙏`,
     // 나
     meTitle: '나',
     nickname: '닉네임',
