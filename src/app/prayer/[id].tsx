@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 
 import { Avatar } from '../../components/Avatar';
-import { authorLabel, avatarName } from '../../components/PrayerCard';
+import { authorLabel, avatarName, canOpenAuthor, openAuthor } from '../../components/PrayerCard';
 import { PrayButton } from '../../components/PrayButton';
 import { useActivity } from '../../lib/activity';
 import { formatDate, formatDay, t } from '../../lib/i18n';
@@ -213,9 +213,13 @@ export default function PrayerDetailScreen() {
         {/* 기도제목 본문 */}
         <View style={styles.card}>
           <View style={styles.authorRow}>
-            <Avatar name={avatarName(item)} size={40} />
+            <Pressable onPress={openAuthor(item)} disabled={!canOpenAuthor(item)}>
+              <Avatar name={avatarName(item)} size={40} />
+            </Pressable>
             <View style={styles.authorBox}>
-              <Text style={styles.authorBig}>{authorLabel(item)}</Text>
+              <Text style={styles.authorBig} onPress={openAuthor(item)} suppressHighlighting>
+                {authorLabel(item)}
+              </Text>
               <Text style={styles.muted}>
                 {formatDate(item.created_at)}
                 {item.edited_at ? ` · ${t.edited}` : ''}
@@ -343,13 +347,17 @@ export default function PrayerDetailScreen() {
           )}
           {messages.map((m) => (
             <View key={m.user_id} style={styles.message}>
-              <View style={styles.authorRow}>
+              <Pressable
+                style={styles.authorRow}
+                disabled={m.is_mine}
+                onPress={() => router.push({ pathname: '/user/[id]', params: { id: m.user_id } })}
+              >
                 <Avatar name={m.author_name} size={28} />
                 <Text style={styles.author}>
                   {m.is_mine ? t.me : m.author_name || t.someone}
                   <Text style={styles.muted}>{'  ·  ' + formatDate(m.updated_at)}</Text>
                 </Text>
-              </View>
+              </Pressable>
               <Text style={styles.messageText} selectable>
                 {m.message}
               </Text>

@@ -12,6 +12,8 @@ PrayWith(이하 "앱")는 함께 기도하기 위한 서비스입니다. 기도�
 | 닉네임 (선택) | 직접 입력할 때 | 기도제목과 한마디에 이름을 보여주기 위해 |
 | 기도제목, 근황, 한마디, '기도했어요' 기록 | 직접 올릴 때 | 서비스의 핵심 기능을 제공하기 위해 |
 | 그룹 이름, 그룹 참여 기록 | 그룹을 만들거나 참여할 때 | 그룹 멤버에게만 기도제목을 보여주기 위해 |
+| 한 줄 소개, 교회·선교회 이력(이름, 지역, 부서, 다닌 해) (선택) | 직접 입력할 때 | 프로필에 보여주고, 같은 시기에 함께했던 사람을 추천하기 위해 |
+| 연결 요청·연결 기록 | 연결하기를 누를 때 | 서로 연결된 사람을 보여주기 위해 |
 | 기기 언어, 지역(나라), 시간대 | 앱을 열 때 자동 | 알맞은 언어와 시간으로 보여주기 위해 |
 
 이름, 전화번호, 이메일, 위치, 연락처, 사진은 받지 않습니다. 광고 식별자도 수집하지 않습니다.
@@ -21,6 +23,8 @@ PrayWith(이하 "앱")는 함께 기도하기 위한 서비스입니다. 기도�
 - **전체 공개** 기도제목은 앱을 쓰는 누구나 볼 수 있습니다.
 - **그룹 공개** 기도제목은 그 그룹 멤버만 볼 수 있습니다.
 - '이름 숨기기'를 켜면 다른 사람에게 닉네임 대신 "누군가"로 보입니다.
+- **교회·선교회 이력**은 항목마다 공개 범위를 고릅니다. '전체 공개'는 누구나 보고 같은 시기 함께했던 사람 추천에 쓰입니다. '연결된 사람만'은 연결된 사람에게만 보이고 추천에 쓰이지 않습니다. '나만 보기'는 나만 봅니다.
+- 닉네임과 한 줄 소개는 앱을 쓰는 사람에게 보입니다.
 - 운영자는 서비스 운영과 신고 처리에 필요한 경우에만 정보를 확인합니다.
 
 ## 3. 다른 곳에 주나요
@@ -66,13 +70,15 @@ PrayWith ("the app") helps people pray for one another. Prayer requests can incl
 - **Nickname** (optional), shown on your prayer requests and notes.
 - **Prayer requests, updates, notes, and "prayed" records** you create.
 - **Group names and memberships**, so group-only requests are shown only to members.
+- **Short bio and church/ministry history** (name, city, group, years) (optional), shown on your profile and used to suggest people who were there at the same time.
+- **Connection requests and connections** you make.
 - **Device language, region, and time zone**, to show the right language and times.
 
 We do not collect your real name, phone number, email, location, contacts, photos, or advertising identifiers.
 
 ## 2. Who can see your content
 
-Public prayer requests are visible to everyone using the app. Group prayer requests are visible only to members of that group. With "Hide my name" on, others see "Someone" instead of your nickname.
+Public prayer requests are visible to everyone using the app. Group prayer requests are visible only to members of that group. With "Hide my name" on, others see "Someone" instead of your nickname. You choose who can see each church/ministry entry: Everyone (also used for suggestions), Connections only (not used for suggestions), or Only me. Your nickname and bio are visible to app users.
 
 ## 3. Sharing
 

@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatDate, formatDay, t } from '../lib/i18n';
@@ -16,6 +16,16 @@ export function authorLabel(item: Pick<PrayerItem, 'is_mine' | 'is_anonymous' | 
   if (item.is_mine) return t.me;
   if (item.is_anonymous) return t.someone;
   return item.author_name || t.someone;
+}
+
+/** 이름이 공개된 다른 사람 글이면 이름·동그라미를 눌러 프로필로 */
+export function canOpenAuthor(item: Pick<PrayerItem, 'author_id' | 'is_mine'>) {
+  return !!item.author_id && !item.is_mine;
+}
+
+export function openAuthor(item: Pick<PrayerItem, 'author_id' | 'is_mine'>) {
+  if (!canOpenAuthor(item)) return undefined;
+  return () => router.push({ pathname: '/user/[id]', params: { id: item.author_id! } });
 }
 
 /** 피드와 '내 기도'에서 쓰는 기도제목 카드. 누르면 상세 화면으로 이동 */
@@ -39,9 +49,11 @@ export function PrayerCard(props: {
     <Link href={{ pathname: '/prayer/[id]', params: { id: item.id } }} asChild>
       <Pressable style={styles.card}>
         <View style={styles.headerRow}>
-          <Avatar name={avatarName(item)} />
+          <Pressable onPress={openAuthor(item)} disabled={!canOpenAuthor(item)} hitSlop={4}>
+            <Avatar name={avatarName(item)} />
+          </Pressable>
           <View style={styles.authorBox}>
-            <Text style={styles.author} numberOfLines={1}>
+            <Text style={styles.author} numberOfLines={1} onPress={openAuthor(item)} suppressHighlighting>
               {authorLabel(item)}
             </Text>
             <Text style={styles.muted} numberOfLines={1}>

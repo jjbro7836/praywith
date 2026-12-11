@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Centered } from '../components/Centered';
 import { ActivityProvider } from '../lib/activity';
 import { GroupsProvider } from '../lib/groups';
+import { ProfileProvider } from '../lib/profile';
 import { t } from '../lib/i18n';
 import { SessionProvider, useSessionState } from '../lib/session';
 import { isSupabaseConfigured } from '../lib/supabase';
@@ -32,6 +33,7 @@ function SessionGate() {
   return (
     <ActivityProvider key={session.user.id}>
       <GroupsProvider>
+        <ProfileProvider>
         <Stack
           screenOptions={{
             headerTintColor: colors.primary,
@@ -46,7 +48,13 @@ function SessionGate() {
           <Stack.Screen name="group-new" options={{ presentation: 'modal', title: t.createGroup }} />
           <Stack.Screen name="join" options={{ presentation: 'modal', title: t.joinGroup }} />
           <Stack.Screen name="bible-picker" options={{ presentation: 'modal', title: t.pickBook }} />
+          <Stack.Screen name="profile-edit" options={{ presentation: 'modal', title: t.editProfile }} />
+          <Stack.Screen name="church-add" options={{ presentation: 'modal', title: t.addChurch }} />
+          <Stack.Screen name="people" options={{ title: t.peopleTitle, headerBackTitle: t.back }} />
+          <Stack.Screen name="connections" options={{ title: t.connectionsTitle, headerBackTitle: t.back }} />
+          <Stack.Screen name="user/[id]" options={{ title: '', headerBackTitle: t.back }} />
         </Stack>
+        </ProfileProvider>
       </GroupsProvider>
     </ActivityProvider>
   );
