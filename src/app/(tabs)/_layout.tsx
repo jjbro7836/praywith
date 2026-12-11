@@ -1,17 +1,24 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useActivity } from '../../lib/activity';
+import { useMyProfile } from '../../lib/profile';
 import { t } from '../../lib/i18n';
 import { colors } from '../../lib/theme';
 
-function Emoji({ children, focused }: { children: string; focused: boolean }) {
-  return <Text style={[styles.icon, !focused && styles.iconOff]}>{children}</Text>;
+type IconName = keyof typeof Ionicons.glyphMap;
+
+function tabIcon(on: IconName, off: IconName) {
+  return ({ focused }: { focused: boolean }) => (
+    <Ionicons name={focused ? on : off} size={24} color={focused ? colors.primary : colors.muted} />
+  );
 }
 
 export default function TabsLayout() {
   const { newCount } = useActivity();
+  const { receivedCount } = useMyProfile();
 
   return (
     <Tabs
@@ -20,13 +27,22 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
         sceneStyle: { backgroundColor: colors.background },
+        tabBarStyle: { borderTopColor: colors.border, backgroundColor: colors.card },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
+          title: t.tabBible,
+          tabBarIcon: tabIcon('book', 'book-outline'),
+        }}
+      />
+      <Tabs.Screen
+        name="prayers"
+        options={{
           title: t.tabFeed,
-          tabBarIcon: ({ focused }) => <Emoji focused={focused}>🙏</Emoji>,
+          tabBarIcon: tabIcon('heart', 'heart-outline'),
         }}
       />
       <Tabs.Screen
@@ -36,7 +52,7 @@ export default function TabsLayout() {
           tabBarLabel: () => null,
           tabBarIcon: () => (
             <View style={styles.plus}>
-              <Text style={styles.plusText}>＋</Text>
+              <Ionicons name="add" size={26} color="#FFFFFF" />
             </View>
           ),
           tabBarAccessibilityLabel: t.write,
@@ -53,7 +69,7 @@ export default function TabsLayout() {
         name="mine"
         options={{
           title: t.tabMine,
-          tabBarIcon: ({ focused }) => <Emoji focused={focused}>📖</Emoji>,
+          tabBarIcon: tabIcon('bookmark', 'bookmark-outline'),
           tabBarBadge: newCount > 0 ? newCount : undefined,
         }}
       />
@@ -61,7 +77,8 @@ export default function TabsLayout() {
         name="me"
         options={{
           title: t.tabMe,
-          tabBarIcon: ({ focused }) => <Emoji focused={focused}>🙂</Emoji>,
+          tabBarIcon: tabIcon('person-circle', 'person-circle-outline'),
+          tabBarBadge: receivedCount > 0 ? receivedCount : undefined,
         }}
       />
     </Tabs>
@@ -69,16 +86,12 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  icon: { fontSize: 20 },
-  iconOff: { opacity: 0.45 },
   plus: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 8,
   },
-  plusText: { color: '#FFFFFF', fontSize: 22, fontWeight: '700', lineHeight: 26 },
 });

@@ -1,99 +1,146 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Avatar } from '../../components/Avatar';
+import { ChurchRow } from '../../components/ChurchRow';
+import { ConnectButton } from '../../components/ConnectButton';
+import { PersonRow } from '../../components/PersonRow';
 import { useGroups } from '../../lib/groups';
 import { t } from '../../lib/i18n';
-import { useSession } from '../../lib/session';
+import { PRIVACY_POLICY_URL } from '../../lib/links';
+import { loadSuggestions } from '../../lib/people';
+import { useMyProfile } from '../../lib/profile';
+import { useSessionState } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
-import { colors } from '../../lib/theme';
+import { cardShadow, colors } from '../../lib/theme';
+import type { ConnectionState, Suggestion } from '../../lib/types';
 
-const MAX_NAME = 30;
-
-/** 나: 지금은 닉네임만. 사진·교회 등 프로필은 1차(1월)에 추가 */
+/** 나: 프로필, 교회·선교회 이력, 함께했던 사람, 연결, 그룹 */
 export default function MeScreen() {
-  const session = useSession();
+  const { retry } = useSessionState();
   const { groups, refresh: refreshGroups } = useGroups();
+  const { profile, churches, connections, receivedCount, refresh: refreshProfile } = useMyProfile();
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [states, setStates] = useState<Record<string, ConnectionState | null>>({});
 
   useFocusEffect(
     useCallback(() => {
       refreshGroups();
-    }, [refreshGroups]),
-  );
-  const [name, setName] = useState('');
-  const [savedName, setSavedName] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    supabase
-      .from('profiles')
-      .select('display_name')
-      .eq('id', session.user.id)
-      .single()
-      .then(({ data }) => {
-        const current = data?.display_name ?? '';
-        setName(current);
-        setSavedName(current);
+      refreshProfile();
+      loadSuggestions().then(({ suggestions: found }) => {
+        setSuggestions(found);
+        setStates({});
       });
-  }, [session.user.id]);
+    }, [refreshGroups, refreshProfile]),
+  );
 
-  const changed = name.trim() !== savedName;
+  const connectedCount = connections.filter((c) => c.state === 'connected').length;
 
-  const save = async () => {
-    if (!changed || saving) return;
-    const next = name.trim();
-    setSaving(true);
-    setError(null);
-    setMessage(null);
-    const { error: saveError } = await supabase
-      .from('profiles')
-      .update({ display_name: next || null, updated_at: new Date().toISOString() })
-      .eq('id', session.user.id);
-    setSaving(false);
-    if (saveError) {
-      setError(saveError.message);
-      return;
-    }
-    setName(next);
-    setSavedName(next);
-    setMessage(t.saved);
+  const deleteAccount = () => {
+    Alert.alert(t.deleteAccountTitle, t.deleteAccountBody, [
+      { text: t.cancel, style: 'cancel' },
+      {
+        text: t.deleteAccountConfirm,
+        style: 'destructive',
+        onPress: async () => {
+          const { error: deleteError } = await supabase.rpc('delete_my_account');
+          if (deleteError) {
+            Alert.alert(t.postError, deleteError.message);
+            return;
+          }
+          await AsyncStorage.removeItem('praywith.seen.v1');
+          await supabase.auth.signOut({ scope: 'local' });
+          // 새 익명 계정으로 처음부터 시작
+          retry();
+        },
+      },
+    ]);
   };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Text style={styles.title}>{t.meTitle}</Text>
+
+        {/* 프로필 */}
+        <Pressable style={[styles.card, styles.profileCard]} onPress={() => router.push('/profile-edit')}>
+          <Avatar name={profile.display_name} size={56} />
+          <View style={styles.profileTexts}>
+            <Text style={styles.profileName} numberOfLines={1}>
+              {profile.display_name || t.nicknamePlaceholder}
+            </Text>
+            <Text style={styles.hint} numberOfLines={2}>
+              {profile.bio || t.noBio}
+            </Text>
+          </View>
+          <Text style={styles.link}>{t.editProfile}</Text>
+        </Pressable>
+
+        {/* 연결 */}
+        <Pressable style={[styles.card, styles.rowCard]} onPress={() => router.push('/connections')}>
+          <Ionicons name="people" size={20} color={colors.primary} />
+          <Text style={styles.rowText}>{t.connectionSummary(connectedCount, receivedCount)}</Text>
+          {receivedCount > 0 && <View style={styles.dot} />}
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        </Pressable>
+
+        {/* 교회·선교회 */}
         <View style={styles.card}>
-          <Text style={styles.label}>{t.nickname}</Text>
-          <View style={styles.row}>
-            <TextInput
-              style={styles.input}
-              value={name}
-              onChangeText={(v) => {
-                setName(v);
-                setMessage(null);
-              }}
-              placeholder={t.nicknamePlaceholder}
-              placeholderTextColor={colors.placeholder}
-              maxLength={MAX_NAME}
-              returnKeyType="done"
-              onSubmitEditing={save}
-            />
-            <Pressable
-              style={[styles.button, (!changed || saving) && styles.disabled]}
-              onPress={save}
-              disabled={!changed || saving}
-            >
-              <Text style={styles.buttonText}>{saving ? t.saving : t.save}</Text>
+          <View style={styles.cardHeader}>
+            <Text style={styles.label}>{t.myChurches}</Text>
+            <Pressable onPress={() => router.push('/church-add')} hitSlop={8}>
+              <Text style={styles.link}>＋ {t.addChurch}</Text>
             </Pressable>
           </View>
-          <Text style={styles.hint}>{t.nicknameHint}</Text>
-          {message && <Text style={styles.ok}>{message}</Text>}
-          {error && <Text style={styles.error}>{`${t.postError}\n(${error})`}</Text>}
+          {churches.length === 0 && <Text style={styles.hint}>{t.churchesHint}</Text>}
+          {churches.map((c) => (
+            <ChurchRow
+              key={c.id}
+              item={c}
+              showVisibility
+              onPress={() => router.push({ pathname: '/church-add', params: { id: c.id } })}
+            />
+          ))}
         </View>
+
+        {/* 함께했던 사람 */}
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <Text style={styles.label}>{t.peopleTitle}</Text>
+            {suggestions.length > 3 && (
+              <Pressable onPress={() => router.push('/people')} hitSlop={8}>
+                <Text style={styles.link}>
+                  {t.seeAll} {suggestions.length}
+                </Text>
+              </Pressable>
+            )}
+          </View>
+          {suggestions.length === 0 && (
+            <Text style={styles.hint}>{churches.length === 0 ? t.peopleNoChurch : t.peopleEmpty}</Text>
+          )}
+          {suggestions.slice(0, 3).map((s) => (
+            <PersonRow
+              key={s.user_id}
+              userId={s.user_id}
+              name={s.display_name}
+              sub={t.overlapReason(s.church_name, s.department, s.overlap_start, s.overlap_end)}
+              right={
+                <ConnectButton
+                  small
+                  userId={s.user_id}
+                  name={s.display_name}
+                  state={states[s.user_id] ?? null}
+                  onChange={(next) => setStates((prev) => ({ ...prev, [s.user_id]: next }))}
+                />
+              }
+            />
+          ))}
+        </View>
+
         <View style={styles.card}>
           <Text style={styles.label}>{t.myGroups}</Text>
           {groups.length === 0 && <Text style={styles.hint}>{t.noGroups}</Text>}
@@ -119,6 +166,16 @@ export default function MeScreen() {
           </View>
         </View>
         <Text style={styles.hint}>{t.anonymousAccount}</Text>
+        <View style={styles.footerLinks}>
+          {PRIVACY_POLICY_URL ? (
+            <Pressable onPress={() => Linking.openURL(PRIVACY_POLICY_URL)} hitSlop={8}>
+              <Text style={styles.footerLink}>{t.privacyPolicy}</Text>
+            </Pressable>
+          ) : null}
+          <Pressable onPress={deleteAccount} hitSlop={8}>
+            <Text style={[styles.footerLink, styles.dangerLink]}>{t.deleteAccount}</Text>
+          </Pressable>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -127,26 +184,21 @@ export default function MeScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   body: { padding: 16, gap: 16 },
-  title: { fontSize: 28, fontWeight: '700', color: colors.text },
-  card: { backgroundColor: colors.card, borderRadius: 16, padding: 16, gap: 10 },
+  title: { fontSize: 30, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
+  card: { backgroundColor: colors.card, borderRadius: 16, padding: 16, gap: 10, ...cardShadow },
+  profileCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  profileTexts: { flex: 1, gap: 3 },
+  profileName: { fontSize: 19, fontWeight: '800', color: colors.text },
+  link: { fontSize: 14, fontWeight: '600', color: colors.primary },
+  rowCard: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 14 },
+  rowText: { flex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   label: { fontSize: 14, fontWeight: '600', color: colors.text },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 16,
-    color: colors.text,
-  },
-  button: { backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999 },
-  buttonText: { color: '#FFFFFF', fontWeight: '600', fontSize: 15 },
-  disabled: { opacity: 0.4 },
   hint: { fontSize: 13, color: colors.muted, lineHeight: 19 },
-  ok: { fontSize: 13, color: colors.answered },
-  error: { color: colors.danger, fontSize: 13 },
+  footerLinks: { gap: 16, marginTop: 8, alignItems: 'flex-start' },
+  footerLink: { fontSize: 14, color: colors.muted, textDecorationLine: 'underline' },
+  dangerLink: { color: colors.danger },
   groupRow: {
     flexDirection: 'row',
     alignItems: 'center',

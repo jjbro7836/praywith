@@ -19,13 +19,13 @@ export function PrayButton({ prayed, onPress }: { prayed: boolean; onPress: () =
 
 const styles = StyleSheet.create({
   button: {
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.primary,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
   },
   on: { backgroundColor: colors.primary },
-  text: { color: colors.primary, fontWeight: '600' },
+  text: { color: colors.primary, fontWeight: '700', fontSize: 14 },
   textOn: { color: '#FFFFFF' },
 });

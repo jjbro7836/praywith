@@ -18,6 +18,8 @@ export type PrayerItem = {
   visibility: 'public' | 'group';
   group_id: string | null;
   group_name: string | null;
+  /** 익명 글이면 null */
+  author_id: string | null;
 };
 
 /** my_groups 뷰 한 줄 (내가 속한 그룹) */
@@ -47,4 +49,56 @@ export type PrayerMessage = {
   updated_at: string;
   is_mine: boolean;
   author_name: string | null;
+};
+
+export type ChurchKind = 'church' | 'mission' | 'campus' | 'other';
+export type Visibility = 'public' | 'connections' | 'private';
+
+/** search_churches 결과 한 줄 */
+export type ChurchSearchResult = {
+  id: string;
+  name: string;
+  region: string;
+  kind: ChurchKind;
+  member_count: number;
+};
+
+/** church_history 뷰 한 줄 (교회 이력) */
+export type ChurchHistory = {
+  id: string;
+  user_id: string;
+  church_id: string;
+  church_name: string;
+  region: string;
+  kind: ChurchKind;
+  department: string | null;
+  start_year: number;
+  end_year: number | null;
+  visibility: Visibility;
+  created_at: string;
+};
+
+/** suggest_people 결과 한 줄 */
+export type Suggestion = {
+  user_id: string;
+  display_name: string;
+  bio: string | null;
+  church_name: string;
+  department: string | null;
+  overlap_start: number;
+  overlap_end: number;
+  same_department: boolean;
+};
+
+export type ConnectionState = 'connected' | 'sent' | 'received';
+
+/** my_connections 뷰 한 줄 */
+export type Connection = {
+  user_id: string;
+  display_name: string | null;
+  bio: string | null;
+  status: 'pending' | 'accepted';
+  state: ConnectionState;
+  created_at: string;
+  responded_at: string | null;
 };

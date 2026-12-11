@@ -24,6 +24,16 @@
 - 기도제목을 그룹에만 공개 / 전체 공개 중 골라 올리기 (그룹이 있으면 기본값은 첫 그룹)
 - 기도 탭에서 그룹별로 모아 보기, 그룹 화면, 그룹 나가기
 
+말씀 (베타)
+- 첫 탭. 개역한글 전체를 한 화면에 한 절씩 위로 넘기며 읽기, 책·장 고르기, 읽던 위치 기억
+- 본문 대조 결과: `docs/bible-crosscheck.md`, 데이터 만들기: `scripts/build_bible.py`
+
+프로필·교회·연결 (베타)
+- 나 탭: 프로필(닉네임, 한 줄 소개), 교회·선교회 이력(부서, 다닌 해, 항목별 공개 범위)
+- 교회 목록은 사용자들이 함께 만들어 감: 이름으로 찾고, 없으면 지역과 함께 새로 등록 (띄어쓰기 무시하고 같은 이름·지역은 하나로)
+- 함께했던 사람 추천: 같은 교회에 1년 이상 겹쳐 다닌 사람 (둘 다 '전체 공개'인 이력만 비교, 같은 부서 먼저)
+- 연결하기: 요청 → 수락. 받은 요청은 나 탭에 배지. 기도제목·한마디의 이름을 누르면 그 사람 프로필
+
 ## 처음 한 번 설정
 1. Supabase 대시보드 > **SQL Editor**에 `supabase/migrations/` 안의 SQL 파일을 **날짜 순서대로** 하나씩 붙여넣고 **Run** (이미 실행한 파일은 건너뛰어도 되고, 다시 실행해도 안전)
 2. Supabase 대시보드 > **Authentication > Sign In / Providers**에서 **Allow anonymous sign-ins** 켜기
@@ -44,6 +54,18 @@ npx expo start
 - 안드로이드: Expo Go 앱의 "Scan QR code"로 찍어요
 
 폰과 컴퓨터가 같은 와이파이에 있어야 해요. 안 되면 `npx expo start --tunnel`로 실행해보세요.
+
+## 스토어 테스트용 빌드 (EAS)
+`eas.json`에 설정이 있어요. `preview`는 안드로이드 설치 파일(APK)로 바로 나눠주는 용도, `production`은 TestFlight·구글 플레이 비공개 테스트에 올리는 용도예요.
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest init          # 처음 한 번, Expo 프로젝트와 연결
+npx eas-cli@latest build --platform all --profile production
+npx eas-cli@latest submit --platform ios --latest
+```
+
+개인정보처리방침 원문은 `docs/privacy-policy.md`. 공개한 주소를 `src/lib/links.ts`에 넣으면 앱의 나 탭에 링크가 보여요.
 
 ## 폴더 구조
 - `src/app/` 화면 (파일 하나가 화면 하나, Expo Router). `(tabs)/` 아래가 탭 화면
