@@ -12,15 +12,17 @@ import { PersonRow } from '../../components/PersonRow';
 import { useGroups } from '../../lib/groups';
 import { t } from '../../lib/i18n';
 import { PRIVACY_POLICY_URL } from '../../lib/links';
+import { removeAvatar } from '../../lib/avatar';
 import { loadSuggestions } from '../../lib/people';
 import { useMyProfile } from '../../lib/profile';
-import { useSessionState } from '../../lib/session';
+import { useSession, useSessionState } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
 import { cardShadow, colors } from '../../lib/theme';
 import type { ConnectionState, Suggestion } from '../../lib/types';
 
 /** 나: 프로필, 교회·선교회 이력, 함께했던 사람, 연결, 그룹 */
 export default function MeScreen() {
+  const session = useSession();
   const { retry } = useSessionState();
   const { groups, refresh: refreshGroups } = useGroups();
   const { profile, churches, connections, receivedCount, refresh: refreshProfile } = useMyProfile();
@@ -47,6 +49,8 @@ export default function MeScreen() {
         text: t.deleteAccountConfirm,
         style: 'destructive',
         onPress: async () => {
+          // 사진 파일은 저장 공간에서 따로 지워야 함 (없으면 그냥 넘어감)
+          await removeAvatar(session.user.id);
           const { error: deleteError } = await supabase.rpc('delete_my_account');
           if (deleteError) {
             Alert.alert(t.postError, deleteError.message);
@@ -68,7 +72,7 @@ export default function MeScreen() {
 
         {/* 프로필 */}
         <Pressable style={[styles.card, styles.profileCard]} onPress={() => router.push('/profile-edit')}>
-          <Avatar name={profile.display_name} size={56} />
+          <Avatar uri={profile.avatar_url} size={56} />
           <View style={styles.profileTexts}>
             <Text style={styles.profileName} numberOfLines={1}>
               {profile.display_name || t.nicknamePlaceholder}
@@ -127,6 +131,7 @@ export default function MeScreen() {
               key={s.user_id}
               userId={s.user_id}
               name={s.display_name}
+              avatarUrl={s.avatar_url}
               sub={t.overlapReason(s.church_name, s.department, s.overlap_start, s.overlap_end)}
               right={
                 <ConnectButton

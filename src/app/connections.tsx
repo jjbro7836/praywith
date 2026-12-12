@@ -78,6 +78,7 @@ export default function ConnectionsScreen() {
           <PersonRow
             userId={item.user_id}
             name={item.display_name}
+            avatarUrl={item.avatar_url}
             sub={item.bio}
             right={
               <View style={styles.actions}>

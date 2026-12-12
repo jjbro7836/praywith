@@ -20,6 +20,7 @@ export type PrayerItem = {
   group_name: string | null;
   /** 익명 글이면 null */
   author_id: string | null;
+  author_avatar_url: string | null;
 };
 
 /** my_groups 뷰 한 줄 (내가 속한 그룹) */
@@ -49,6 +50,7 @@ export type PrayerMessage = {
   updated_at: string;
   is_mine: boolean;
   author_name: string | null;
+  author_avatar_url: string | null;
 };
 
 export type ChurchKind = 'church' | 'mission' | 'campus' | 'other';
@@ -88,6 +90,7 @@ export type Suggestion = {
   overlap_start: number;
   overlap_end: number;
   same_department: boolean;
+  avatar_url: string | null;
 };
 
 export type ConnectionState = 'connected' | 'sent' | 'received';
@@ -101,4 +104,5 @@ export type Connection = {
   state: ConnectionState;
   created_at: string;
   responded_at: string | null;
+  avatar_url: string | null;
 };

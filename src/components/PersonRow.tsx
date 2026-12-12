@@ -7,13 +7,16 @@ import { colors } from '../lib/theme';
 import { Avatar } from './Avatar';
 
 /** 사람 한 줄: 동그라미, 이름, 설명. 누르면 그 사람 프로필로 */
-export function PersonRow(props: { userId: string; name: string | null; sub?: string | null; right?: ReactNode }) {
+export function PersonRow(props: {
+  userId: string;
+  name: string | null;
+  avatarUrl?: string | null; sub?: string | null; right?: ReactNode }) {
   return (
     <Pressable
       style={styles.row}
       onPress={() => router.push({ pathname: '/user/[id]', params: { id: props.userId } })}
     >
-      <Avatar name={props.name} size={44} />
+      <Avatar uri={props.avatarUrl} size={44} />
       <View style={styles.texts}>
         <Text style={styles.name} numberOfLines={1}>
           {props.name || t.someone}

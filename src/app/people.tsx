@@ -53,6 +53,7 @@ export default function PeopleScreen() {
           <PersonRow
             userId={item.user_id}
             name={item.display_name}
+            avatarUrl={item.avatar_url}
             sub={t.overlapReason(item.church_name, item.department, item.overlap_start, item.overlap_end)}
             right={
               <ConnectButton

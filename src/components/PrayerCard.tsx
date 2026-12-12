@@ -7,11 +7,6 @@ import type { PrayerItem } from '../lib/types';
 import { Avatar } from './Avatar';
 import { PrayButton } from './PrayButton';
 
-/** 동그라미에 쓸 이름 (익명이면 없음) */
-export function avatarName(item: Pick<PrayerItem, 'is_anonymous' | 'author_name'>) {
-  return item.is_anonymous ? null : item.author_name;
-}
-
 export function authorLabel(item: Pick<PrayerItem, 'is_mine' | 'is_anonymous' | 'author_name'>) {
   if (item.is_mine) return t.me;
   if (item.is_anonymous) return t.someone;
@@ -50,7 +45,7 @@ export function PrayerCard(props: {
       <Pressable style={styles.card}>
         <View style={styles.headerRow}>
           <Pressable onPress={openAuthor(item)} disabled={!canOpenAuthor(item)} hitSlop={4}>
-            <Avatar name={avatarName(item)} />
+            <Avatar uri={item.author_avatar_url} />
           </Pressable>
           <View style={styles.authorBox}>
             <Text style={styles.author} numberOfLines={1} onPress={openAuthor(item)} suppressHighlighting>

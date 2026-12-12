@@ -15,7 +15,7 @@ import { supabase } from '../../lib/supabase';
 import { cardShadow, colors } from '../../lib/theme';
 import type { ChurchHistory, ConnectionState, PrayerItem } from '../../lib/types';
 
-type Person = { display_name: string | null; bio: string | null };
+type Person = { display_name: string | null; bio: string | null; avatar_url: string | null };
 
 /** 다른 사람 프로필: 소개, 교회 이력(보이는 것만), 연결하기, 이름 걸고 올린 기도제목 */
 export default function UserScreen() {
@@ -39,7 +39,7 @@ export default function UserScreen() {
     if (!id) return;
     setLoading(true);
     const [p, c, f] = await Promise.all([
-      supabase.from('profiles').select('display_name, bio').eq('id', id).maybeSingle(),
+      supabase.from('profiles').select('display_name, bio, avatar_url').eq('id', id).maybeSingle(),
       supabase.from('church_history').select('*').eq('user_id', id).order('start_year', { ascending: false }),
       supabase.from('prayer_feed').select('*').eq('author_id', id).order('created_at', { ascending: false }).limit(30),
     ]);
@@ -84,7 +84,7 @@ export default function UserScreen() {
           ) : (
             <View style={styles.headerBox}>
               <View style={styles.profileCard}>
-                <Avatar name={person?.display_name ?? null} size={72} />
+                <Avatar uri={person?.avatar_url} size={72} />
                 <Text style={styles.name}>{name}</Text>
                 <Text style={styles.bio}>{person?.bio || t.noBio}</Text>
                 {isMe ? (

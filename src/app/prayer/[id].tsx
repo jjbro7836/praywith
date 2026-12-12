@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 
 import { Avatar } from '../../components/Avatar';
-import { authorLabel, avatarName, canOpenAuthor, openAuthor } from '../../components/PrayerCard';
+import { authorLabel, canOpenAuthor, openAuthor } from '../../components/PrayerCard';
 import { PrayButton } from '../../components/PrayButton';
 import { useActivity } from '../../lib/activity';
 import { formatDate, formatDay, t } from '../../lib/i18n';
@@ -214,7 +214,7 @@ export default function PrayerDetailScreen() {
         <View style={styles.card}>
           <View style={styles.authorRow}>
             <Pressable onPress={openAuthor(item)} disabled={!canOpenAuthor(item)}>
-              <Avatar name={avatarName(item)} size={40} />
+              <Avatar uri={item.author_avatar_url} size={40} />
             </Pressable>
             <View style={styles.authorBox}>
               <Text style={styles.authorBig} onPress={openAuthor(item)} suppressHighlighting>
@@ -352,7 +352,7 @@ export default function PrayerDetailScreen() {
                 disabled={m.is_mine}
                 onPress={() => router.push({ pathname: '/user/[id]', params: { id: m.user_id } })}
               >
-                <Avatar name={m.author_name} size={28} />
+                <Avatar uri={m.author_avatar_url} size={28} />
                 <Text style={styles.author}>
                   {m.is_mine ? t.me : m.author_name || t.someone}
                   <Text style={styles.muted}>{'  ·  ' + formatDate(m.updated_at)}</Text>

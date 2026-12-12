@@ -4,7 +4,7 @@ import { useSession } from './session';
 import { supabase } from './supabase';
 import type { ChurchHistory, Connection } from './types';
 
-type MyProfile = { display_name: string | null; bio: string | null };
+type MyProfile = { display_name: string | null; bio: string | null; avatar_url: string | null };
 
 type ProfileState = {
   profile: MyProfile;
@@ -14,7 +14,7 @@ type ProfileState = {
   receivedCount: number;
   loaded: boolean;
   refresh: () => Promise<void>;
-  saveProfile: (next: MyProfile) => Promise<{ error: string | null }>;
+  saveProfile: (next: Partial<MyProfile>) => Promise<{ error: string | null }>;
 };
 
 const ProfileContext = createContext<ProfileState | null>(null);
@@ -23,14 +23,14 @@ const ProfileContext = createContext<ProfileState | null>(null);
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const session = useSession();
   const uid = session.user.id;
-  const [profile, setProfile] = useState<MyProfile>({ display_name: null, bio: null });
+  const [profile, setProfile] = useState<MyProfile>({ display_name: null, bio: null, avatar_url: null });
   const [churches, setChurches] = useState<ChurchHistory[]>([]);
   const [connections, setConnections] = useState<Connection[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   const refresh = useCallback(async () => {
     const [p, c, k] = await Promise.all([
-      supabase.from('profiles').select('display_name, bio').eq('id', uid).single(),
+      supabase.from('profiles').select('display_name, bio, avatar_url').eq('id', uid).single(),
       supabase
         .from('church_history')
         .select('*')
@@ -49,12 +49,12 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const saveProfile = useCallback(
-    async (next: MyProfile) => {
+    async (next: Partial<MyProfile>) => {
       const { error } = await supabase
         .from('profiles')
         .update({ ...next, updated_at: new Date().toISOString() })
         .eq('id', uid);
-      if (!error) setProfile(next);
+      if (!error) setProfile((prev) => ({ ...prev, ...next }));
       return { error: error?.message ?? null };
     },
     [uid],
