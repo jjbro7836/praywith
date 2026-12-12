@@ -1,0 +1,530 @@
+[
+ {
+  "n": 1,
+  "code": "GEN",
+  "ko": "창세기",
+  "en": "Genesis",
+  "chapters": 50,
+  "nt": false
+ },
+ {
+  "n": 2,
+  "code": "EXO",
+  "ko": "출애굽기",
+  "en": "Exodus",
+  "chapters": 40,
+  "nt": false
+ },
+ {
+  "n": 3,
+  "code": "LEV",
+  "ko": "레위기",
+  "en": "Leviticus",
+  "chapters": 27,
+  "nt": false
+ },
+ {
+  "n": 4,
+  "code": "NUM",
+  "ko": "민수기",
+  "en": "Numbers",
+  "chapters": 36,
+  "nt": false
+ },
+ {
+  "n": 5,
+  "code": "DEU",
+  "ko": "신명기",
+  "en": "Deuteronomy",
+  "chapters": 34,
+  "nt": false
+ },
+ {
+  "n": 6,
+  "code": "JOS",
+  "ko": "여호수아",
+  "en": "Joshua",
+  "chapters": 24,
+  "nt": false
+ },
+ {
+  "n": 7,
+  "code": "JDG",
+  "ko": "사사기",
+  "en": "Judges",
+  "chapters": 21,
+  "nt": false
+ },
+ {
+  "n": 8,
+  "code": "RUT",
+  "ko": "룻기",
+  "en": "Ruth",
+  "chapters": 4,
+  "nt": false
+ },
+ {
+  "n": 9,
+  "code": "1SA",
+  "ko": "사무엘상",
+  "en": "1 Samuel",
+  "chapters": 31,
+  "nt": false
+ },
+ {
+  "n": 10,
+  "code": "2SA",
+  "ko": "사무엘하",
+  "en": "2 Samuel",
+  "chapters": 24,
+  "nt": false
+ },
+ {
+  "n": 11,
+  "code": "1KI",
+  "ko": "열왕기상",
+  "en": "1 Kings",
+  "chapters": 22,
+  "nt": false
+ },
+ {
+  "n": 12,
+  "code": "2KI",
+  "ko": "열왕기하",
+  "en": "2 Kings",
+  "chapters": 25,
+  "nt": false
+ },
+ {
+  "n": 13,
+  "code": "1CH",
+  "ko": "역대상",
+  "en": "1 Chronicles",
+  "chapters": 29,
+  "nt": false
+ },
+ {
+  "n": 14,
+  "code": "2CH",
+  "ko": "역대하",
+  "en": "2 Chronicles",
+  "chapters": 36,
+  "nt": false
+ },
+ {
+  "n": 15,
+  "code": "EZR",
+  "ko": "에스라",
+  "en": "Ezra",
+  "chapters": 10,
+  "nt": false
+ },
+ {
+  "n": 16,
+  "code": "NEH",
+  "ko": "느헤미야",
+  "en": "Nehemiah",
+  "chapters": 13,
+  "nt": false
+ },
+ {
+  "n": 17,
+  "code": "EST",
+  "ko": "에스더",
+  "en": "Esther",
+  "chapters": 10,
+  "nt": false
+ },
+ {
+  "n": 18,
+  "code": "JOB",
+  "ko": "욥기",
+  "en": "Job",
+  "chapters": 42,
+  "nt": false
+ },
+ {
+  "n": 19,
+  "code": "PSA",
+  "ko": "시편",
+  "en": "Psalms",
+  "chapters": 150,
+  "nt": false
+ },
+ {
+  "n": 20,
+  "code": "PRO",
+  "ko": "잠언",
+  "en": "Proverbs",
+  "chapters": 31,
+  "nt": false
+ },
+ {
+  "n": 21,
+  "code": "ECC",
+  "ko": "전도서",
+  "en": "Ecclesiastes",
+  "chapters": 12,
+  "nt": false
+ },
+ {
+  "n": 22,
+  "code": "SNG",
+  "ko": "아가",
+  "en": "Song of Songs",
+  "chapters": 8,
+  "nt": false
+ },
+ {
+  "n": 23,
+  "code": "ISA",
+  "ko": "이사야",
+  "en": "Isaiah",
+  "chapters": 66,
+  "nt": false
+ },
+ {
+  "n": 24,
+  "code": "JER",
+  "ko": "예레미야",
+  "en": "Jeremiah",
+  "chapters": 52,
+  "nt": false
+ },
+ {
+  "n": 25,
+  "code": "LAM",
+  "ko": "예레미야애가",
+  "en": "Lamentations",
+  "chapters": 5,
+  "nt": false
+ },
+ {
+  "n": 26,
+  "code": "EZK",
+  "ko": "에스겔",
+  "en": "Ezekiel",
+  "chapters": 48,
+  "nt": false
+ },
+ {
+  "n": 27,
+  "code": "DAN",
+  "ko": "다니엘",
+  "en": "Daniel",
+  "chapters": 12,
+  "nt": false
+ },
+ {
+  "n": 28,
+  "code": "HOS",
+  "ko": "호세아",
+  "en": "Hosea",
+  "chapters": 14,
+  "nt": false
+ },
+ {
+  "n": 29,
+  "code": "JOL",
+  "ko": "요엘",
+  "en": "Joel",
+  "chapters": 3,
+  "nt": false
+ },
+ {
+  "n": 30,
+  "code": "AMO",
+  "ko": "아모스",
+  "en": "Amos",
+  "chapters": 9,
+  "nt": false
+ },
+ {
+  "n": 31,
+  "code": "OBA",
+  "ko": "오바댜",
+  "en": "Obadiah",
+  "chapters": 1,
+  "nt": false
+ },
+ {
+  "n": 32,
+  "code": "JON",
+  "ko": "요나",
+  "en": "Jonah",
+  "chapters": 4,
+  "nt": false
+ },
+ {
+  "n": 33,
+  "code": "MIC",
+  "ko": "미가",
+  "en": "Micah",
+  "chapters": 7,
+  "nt": false
+ },
+ {
+  "n": 34,
+  "code": "NAM",
+  "ko": "나훔",
+  "en": "Nahum",
+  "chapters": 3,
+  "nt": false
+ },
+ {
+  "n": 35,
+  "code": "HAB",
+  "ko": "하박국",
+  "en": "Habakkuk",
+  "chapters": 3,
+  "nt": false
+ },
+ {
+  "n": 36,
+  "code": "ZEP",
+  "ko": "스바냐",
+  "en": "Zephaniah",
+  "chapters": 3,
+  "nt": false
+ },
+ {
+  "n": 37,
+  "code": "HAG",
+  "ko": "학개",
+  "en": "Haggai",
+  "chapters": 2,
+  "nt": false
+ },
+ {
+  "n": 38,
+  "code": "ZEC",
+  "ko": "스가랴",
+  "en": "Zechariah",
+  "chapters": 14,
+  "nt": false
+ },
+ {
+  "n": 39,
+  "code": "MAL",
+  "ko": "말라기",
+  "en": "Malachi",
+  "chapters": 4,
+  "nt": false
+ },
+ {
+  "n": 40,
+  "code": "MAT",
+  "ko": "마태복음",
+  "en": "Matthew",
+  "chapters": 28,
+  "nt": true
+ },
+ {
+  "n": 41,
+  "code": "MRK",
+  "ko": "마가복음",
+  "en": "Mark",
+  "chapters": 16,
+  "nt": true
+ },
+ {
+  "n": 42,
+  "code": "LUK",
+  "ko": "누가복음",
+  "en": "Luke",
+  "chapters": 24,
+  "nt": true
+ },
+ {
+  "n": 43,
+  "code": "JHN",
+  "ko": "요한복음",
+  "en": "John",
+  "chapters": 21,
+  "nt": true
+ },
+ {
+  "n": 44,
+  "code": "ACT",
+  "ko": "사도행전",
+  "en": "Acts",
+  "chapters": 28,
+  "nt": true
+ },
+ {
+  "n": 45,
+  "code": "ROM",
+  "ko": "로마서",
+  "en": "Romans",
+  "chapters": 16,
+  "nt": true
+ },
+ {
+  "n": 46,
+  "code": "1CO",
+  "ko": "고린도전서",
+  "en": "1 Corinthians",
+  "chapters": 16,
+  "nt": true
+ },
+ {
+  "n": 47,
+  "code": "2CO",
+  "ko": "고린도후서",
+  "en": "2 Corinthians",
+  "chapters": 13,
+  "nt": true
+ },
+ {
+  "n": 48,
+  "code": "GAL",
+  "ko": "갈라디아서",
+  "en": "Galatians",
+  "chapters": 6,
+  "nt": true
+ },
+ {
+  "n": 49,
+  "code": "EPH",
+  "ko": "에베소서",
+  "en": "Ephesians",
+  "chapters": 6,
+  "nt": true
+ },
+ {
+  "n": 50,
+  "code": "PHP",
+  "ko": "빌립보서",
+  "en": "Philippians",
+  "chapters": 4,
+  "nt": true
+ },
+ {
+  "n": 51,
+  "code": "COL",
+  "ko": "골로새서",
+  "en": "Colossians",
+  "chapters": 4,
+  "nt": true
+ },
+ {
+  "n": 52,
+  "code": "1TH",
+  "ko": "데살로니가전서",
+  "en": "1 Thessalonians",
+  "chapters": 5,
+  "nt": true
+ },
+ {
+  "n": 53,
+  "code": "2TH",
+  "ko": "데살로니가후서",
+  "en": "2 Thessalonians",
+  "chapters": 3,
+  "nt": true
+ },
+ {
+  "n": 54,
+  "code": "1TI",
+  "ko": "디모데전서",
+  "en": "1 Timothy",
+  "chapters": 6,
+  "nt": true
+ },
+ {
+  "n": 55,
+  "code": "2TI",
+  "ko": "디모데후서",
+  "en": "2 Timothy",
+  "chapters": 4,
+  "nt": true
+ },
+ {
+  "n": 56,
+  "code": "TIT",
+  "ko": "디도서",
+  "en": "Titus",
+  "chapters": 3,
+  "nt": true
+ },
+ {
+  "n": 57,
+  "code": "PHM",
+  "ko": "빌레몬서",
+  "en": "Philemon",
+  "chapters": 1,
+  "nt": true
+ },
+ {
+  "n": 58,
+  "code": "HEB",
+  "ko": "히브리서",
+  "en": "Hebrews",
+  "chapters": 13,
+  "nt": true
+ },
+ {
+  "n": 59,
+  "code": "JAS",
+  "ko": "야고보서",
+  "en": "James",
+  "chapters": 5,
+  "nt": true
+ },
+ {
+  "n": 60,
+  "code": "1PE",
+  "ko": "베드로전서",
+  "en": "1 Peter",
+  "chapters": 5,
+  "nt": true
+ },
+ {
+  "n": 61,
+  "code": "2PE",
+  "ko": "베드로후서",
+  "en": "2 Peter",
+  "chapters": 3,
+  "nt": true
+ },
+ {
+  "n": 62,
+  "code": "1JN",
+  "ko": "요한일서",
+  "en": "1 John",
+  "chapters": 5,
+  "nt": true
+ },
+ {
+  "n": 63,
+  "code": "2JN",
+  "ko": "요한이서",
+  "en": "2 John",
+  "chapters": 1,
+  "nt": true
+ },
+ {
+  "n": 64,
+  "code": "3JN",
+  "ko": "요한삼서",
+  "en": "3 John",
+  "chapters": 1,
+  "nt": true
+ },
+ {
+  "n": 65,
+  "code": "JUD",
+  "ko": "유다서",
+  "en": "Jude",
+  "chapters": 1,
+  "nt": true
+ },
+ {
+  "n": 66,
+  "code": "REV",
+  "ko": "요한계시록",
+  "en": "Revelation",
+  "chapters": 22,
+  "nt": true
+ }
+]

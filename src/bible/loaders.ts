@@ -1,0 +1,73 @@
+// 자동 생성 파일 (scripts/build_bible.py 로 만든 데이터를 책별로 필요할 때만 불러옴)
+/* eslint-disable */
+export function loadBook(n: number): string[][] {
+  switch (n) {
+    case 1: return require('./data/books/01.json');
+    case 2: return require('./data/books/02.json');
+    case 3: return require('./data/books/03.json');
+    case 4: return require('./data/books/04.json');
+    case 5: return require('./data/books/05.json');
+    case 6: return require('./data/books/06.json');
+    case 7: return require('./data/books/07.json');
+    case 8: return require('./data/books/08.json');
+    case 9: return require('./data/books/09.json');
+    case 10: return require('./data/books/10.json');
+    case 11: return require('./data/books/11.json');
+    case 12: return require('./data/books/12.json');
+    case 13: return require('./data/books/13.json');
+    case 14: return require('./data/books/14.json');
+    case 15: return require('./data/books/15.json');
+    case 16: return require('./data/books/16.json');
+    case 17: return require('./data/books/17.json');
+    case 18: return require('./data/books/18.json');
+    case 19: return require('./data/books/19.json');
+    case 20: return require('./data/books/20.json');
+    case 21: return require('./data/books/21.json');
+    case 22: return require('./data/books/22.json');
+    case 23: return require('./data/books/23.json');
+    case 24: return require('./data/books/24.json');
+    case 25: return require('./data/books/25.json');
+    case 26: return require('./data/books/26.json');
+    case 27: return require('./data/books/27.json');
+    case 28: return require('./data/books/28.json');
+    case 29: return require('./data/books/29.json');
+    case 30: return require('./data/books/30.json');
+    case 31: return require('./data/books/31.json');
+    case 32: return require('./data/books/32.json');
+    case 33: return require('./data/books/33.json');
+    case 34: return require('./data/books/34.json');
+    case 35: return require('./data/books/35.json');
+    case 36: return require('./data/books/36.json');
+    case 37: return require('./data/books/37.json');
+    case 38: return require('./data/books/38.json');
+    case 39: return require('./data/books/39.json');
+    case 40: return require('./data/books/40.json');
+    case 41: return require('./data/books/41.json');
+    case 42: return require('./data/books/42.json');
+    case 43: return require('./data/books/43.json');
+    case 44: return require('./data/books/44.json');
+    case 45: return require('./data/books/45.json');
+    case 46: return require('./data/books/46.json');
+    case 47: return require('./data/books/47.json');
+    case 48: return require('./data/books/48.json');
+    case 49: return require('./data/books/49.json');
+    case 50: return require('./data/books/50.json');
+    case 51: return require('./data/books/51.json');
+    case 52: return require('./data/books/52.json');
+    case 53: return require('./data/books/53.json');
+    case 54: return require('./data/books/54.json');
+    case 55: return require('./data/books/55.json');
+    case 56: return require('./data/books/56.json');
+    case 57: return require('./data/books/57.json');
+    case 58: return require('./data/books/58.json');
+    case 59: return require('./data/books/59.json');
+    case 60: return require('./data/books/60.json');
+    case 61: return require('./data/books/61.json');
+    case 62: return require('./data/books/62.json');
+    case 63: return require('./data/books/63.json');
+    case 64: return require('./data/books/64.json');
+    case 65: return require('./data/books/65.json');
+    case 66: return require('./data/books/66.json');
+    default: throw new Error('unknown book ' + n);
+  }
+}

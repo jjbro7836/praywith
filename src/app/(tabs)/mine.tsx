@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   list: { padding: 16, gap: 12 },
   header: { gap: 12, marginBottom: 4 },
-  title: { fontSize: 28, fontWeight: '700', color: colors.text },
+  title: { fontSize: 30, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
   segments: { flexDirection: 'row', gap: 8 },
   segment: {
     flexDirection: 'row',
