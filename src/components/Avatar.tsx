@@ -1,27 +1,18 @@
-import { StyleSheet, Text, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { StyleSheet, View } from 'react-native';
 
-import { colors } from '../lib/theme';
-
-const PALETTE = ['#5C7CFA', '#20C997', '#FAB005', '#FF8787', '#9775FA', '#4DABF7', '#F783AC'];
-
-/** 이름 첫 글자 동그라미. 이름이 없으면(익명·누군가) 회색 */
-export function Avatar({ name, size = 32 }: { name: string | null; size?: number }) {
-  const initial = name?.trim().charAt(0).toUpperCase() ?? '';
-  const bg = initial ? PALETTE[hash(name ?? '') % PALETTE.length] : colors.border;
+/**
+ * 프로필 동그라미. 사진이 없으면 쓰레드·인스타처럼 회색 바탕에 사람 실루엣.
+ * name 은 나중에 사진이 없을 때 접근성 라벨 등에 쓰려고 받아 둠
+ */
+export function Avatar({ size = 32 }: { name?: string | null; size?: number }) {
   return (
-    <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2, backgroundColor: bg }]}>
-      <Text style={[styles.text, { fontSize: size * 0.45 }]}>{initial || '·'}</Text>
+    <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }]}>
+      <Ionicons name="person" size={size * 0.78} color="#FFFFFF" style={{ marginTop: size * 0.28 }} />
     </View>
   );
 }
 
-function hash(s: string) {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return h;
-}
-
 const styles = StyleSheet.create({
-  circle: { alignItems: 'center', justifyContent: 'center' },
-  text: { color: '#FFFFFF', fontWeight: '700' },
+  circle: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#D6D6D6' },
 });
