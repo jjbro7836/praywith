@@ -13,7 +13,9 @@ import { useGroups } from '../../lib/groups';
 import { t } from '../../lib/i18n';
 import { PRIVACY_POLICY_URL } from '../../lib/links';
 import { removeAvatar } from '../../lib/avatar';
+import { useMessages } from '../../lib/messages';
 import { loadSuggestions } from '../../lib/people';
+import { unregisterPush } from '../../lib/push';
 import { useMyProfile } from '../../lib/profile';
 import { useSession, useSessionState } from '../../lib/session';
 import { supabase } from '../../lib/supabase';
@@ -26,6 +28,8 @@ export default function MeScreen() {
   const { retry } = useSessionState();
   const { groups, refresh: refreshGroups } = useGroups();
   const { profile, churches, connections, receivedCount, refresh: refreshProfile } = useMyProfile();
+  const { unreadCount, requests: dmRequests } = useMessages();
+  const dmCount = unreadCount + dmRequests.length;
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [states, setStates] = useState<Record<string, ConnectionState | null>>({});
 
@@ -51,6 +55,7 @@ export default function MeScreen() {
         onPress: async () => {
           // 사진 파일은 저장 공간에서 따로 지워야 함 (없으면 그냥 넘어감)
           await removeAvatar(session.user.id);
+          await unregisterPush();
           const { error: deleteError } = await supabase.rpc('delete_my_account');
           if (deleteError) {
             Alert.alert(t.postError, deleteError.message);
@@ -82,6 +87,17 @@ export default function MeScreen() {
             </Text>
           </View>
           <Text style={styles.link}>{t.editProfile}</Text>
+        </Pressable>
+
+        {/* 메시지 */}
+        <Pressable style={[styles.card, styles.rowCard]} onPress={() => router.push('/messages')}>
+          <Ionicons name="paper-plane" size={20} color={colors.primary} />
+          <Text style={styles.rowText}>
+            {t.dmTitle}
+            {dmCount > 0 ? ` · ${t.newMessages(dmCount)}` : ''}
+          </Text>
+          {dmCount > 0 && <View style={styles.dot} />}
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>
 
         {/* 연결 */}
@@ -177,6 +193,9 @@ export default function MeScreen() {
               <Text style={styles.footerLink}>{t.privacyPolicy}</Text>
             </Pressable>
           ) : null}
+          <Pressable onPress={() => router.push('/blocked')} hitSlop={8}>
+            <Text style={styles.footerLink}>{t.blockedTitle}</Text>
+          </Pressable>
           <Pressable onPress={deleteAccount} hitSlop={8}>
             <Text style={[styles.footerLink, styles.dangerLink]}>{t.deleteAccount}</Text>
           </Pressable>

@@ -1,6 +1,7 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '../../components/Avatar';
 import { ChurchRow } from '../../components/ChurchRow';
@@ -8,6 +9,7 @@ import { ConnectButton } from '../../components/ConnectButton';
 import { PrayerCard } from '../../components/PrayerCard';
 import { useActivity } from '../../lib/activity';
 import { t } from '../../lib/i18n';
+import { confirmBlock, isBlockedByMe, openDmWith, unblockUser, useMessages } from '../../lib/messages';
 import { setPrayed } from '../../lib/prayers';
 import { useMyProfile } from '../../lib/profile';
 import { useSession } from '../../lib/session';
@@ -22,7 +24,10 @@ export default function UserScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const session = useSession();
   const activity = useActivity();
-  const { connections } = useMyProfile();
+  const { connections, profile: me, refresh: refreshMe } = useMyProfile();
+  const inbox = useMessages();
+  const [blocked, setBlocked] = useState(false);
+  const [opening, setOpening] = useState(false);
   const isMe = id === session.user.id;
 
   const [person, setPerson] = useState<Person | null>(null);
@@ -38,11 +43,13 @@ export default function UserScreen() {
   const load = useCallback(async () => {
     if (!id) return;
     setLoading(true);
-    const [p, c, f] = await Promise.all([
+    const [p, c, f, b] = await Promise.all([
       supabase.from('profiles').select('display_name, bio, avatar_url').eq('id', id).maybeSingle(),
       supabase.from('church_history').select('*').eq('user_id', id).order('start_year', { ascending: false }),
       supabase.from('prayer_feed').select('*').eq('author_id', id).order('created_at', { ascending: false }).limit(30),
+      isBlockedByMe(id),
     ]);
+    setBlocked(b);
     setNotFound(!p.data);
     setPerson((p.data as Person) ?? null);
     setChurches((c.data as ChurchHistory[]) ?? []);
@@ -69,9 +76,56 @@ export default function UserScreen() {
 
   const name = person?.display_name || t.someone;
 
+  const message = async () => {
+    if (opening) return;
+    setOpening(true);
+    await openDmWith(id, me.display_name);
+    setOpening(false);
+  };
+
+  const afterBlock = () => {
+    setBlocked(true);
+    setOverride({ state: null });
+    refreshMe();
+    inbox.refresh();
+    Alert.alert(t.blocked);
+  };
+
+  const unblock = async () => {
+    const { error } = await unblockUser(id);
+    if (error) {
+      Alert.alert(t.postError, error.message);
+      return;
+    }
+    setBlocked(false);
+    inbox.refresh();
+  };
+
+  const openMenu = () => {
+    Alert.alert(name, undefined, [
+      { text: t.report, onPress: () => router.push({ pathname: '/report', params: { userId: id, name } }) },
+      blocked
+        ? { text: t.unblock, onPress: unblock }
+        : { text: t.block, style: 'destructive' as const, onPress: () => confirmBlock(id, name, afterBlock) },
+      { text: t.cancel, style: 'cancel' as const },
+    ]);
+  };
+
   return (
     <>
-      <Stack.Screen options={{ title: person?.display_name ?? '' }} />
+      <Stack.Screen
+        options={{
+          title: person?.display_name ?? '',
+          headerRight:
+            isMe || !person
+              ? undefined
+              : () => (
+                  <Pressable onPress={openMenu} hitSlop={10} accessibilityLabel={t.more}>
+                    <Ionicons name="ellipsis-horizontal" size={22} color={colors.text} />
+                  </Pressable>
+                ),
+        }}
+      />
       <FlatList
         style={styles.safe}
         contentContainerStyle={styles.list}
@@ -91,14 +145,26 @@ export default function UserScreen() {
                   <Pressable style={styles.outline} onPress={() => router.push('/profile-edit')}>
                     <Text style={styles.outlineText}>{t.editProfile}</Text>
                   </Pressable>
+                ) : person && blocked ? (
+                  <>
+                    <Text style={styles.bio}>{t.blockedPerson}</Text>
+                    <Pressable style={styles.outline} onPress={unblock}>
+                      <Text style={styles.outlineText}>{t.unblock}</Text>
+                    </Pressable>
+                  </>
                 ) : (
                   person && (
-                    <ConnectButton
-                      userId={id}
-                      name={name}
-                      state={state}
-                      onChange={(next) => setOverride({ state: next })}
-                    />
+                    <View style={styles.actions}>
+                      <ConnectButton
+                        userId={id}
+                        name={name}
+                        state={state}
+                        onChange={(next) => setOverride({ state: next })}
+                      />
+                      <Pressable style={[styles.outline, opening && styles.busy]} onPress={message}>
+                        <Text style={styles.outlineText}>{t.sendMessage}</Text>
+                      </Pressable>
+                    </View>
                   )
                 )}
               </View>
@@ -138,6 +204,8 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 16, padding: 16, gap: 2 },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: 4 },
   outline: { borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingHorizontal: 18, paddingVertical: 9 },
+  actions: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  busy: { opacity: 0.5 },
   outlineText: { fontSize: 14, fontWeight: '700', color: colors.text },
   empty: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 40 },
   emptySmall: { fontSize: 14, color: colors.muted, textAlign: 'center', marginTop: 10 },

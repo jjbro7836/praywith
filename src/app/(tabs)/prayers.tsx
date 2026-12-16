@@ -4,6 +4,7 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Chips } from '../../components/Chips';
+import { MessagesButton } from '../../components/MessagesButton';
 import { PrayerCard } from '../../components/PrayerCard';
 import { useActivity } from '../../lib/activity';
 import { useGroups } from '../../lib/groups';
@@ -73,7 +74,10 @@ export default function PrayerFeedScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={styles.title}>{t.appName}</Text>
+            <View style={styles.titleRow}>
+              <Text style={styles.title}>{t.appName}</Text>
+              <MessagesButton />
+            </View>
             <Text style={styles.tagline}>{t.tagline}</Text>
             {activity.newCount > 0 && (
               <Pressable style={styles.newBanner} onPress={() => router.navigate('/mine')}>
@@ -114,6 +118,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   list: { padding: 16, gap: 12 },
   header: { gap: 12, marginBottom: 4 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontSize: 30, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
   tagline: { fontSize: 15, color: colors.muted, marginTop: -8 },
   newBanner: { backgroundColor: colors.newBg, borderRadius: 12, padding: 12 },

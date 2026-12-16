@@ -5,6 +5,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Centered } from '../components/Centered';
 import { ActivityProvider } from '../lib/activity';
 import { GroupsProvider } from '../lib/groups';
+import { MessagesProvider } from '../lib/messages';
+import { useNotificationRouting } from '../lib/push';
 import { ProfileProvider } from '../lib/profile';
 import { t } from '../lib/i18n';
 import { SessionProvider, useSessionState } from '../lib/session';
@@ -34,6 +36,8 @@ function SessionGate() {
     <ActivityProvider key={session.user.id}>
       <GroupsProvider>
         <ProfileProvider>
+        <MessagesProvider>
+        <NotificationRouting />
         <Stack
           screenOptions={{
             headerTintColor: colors.primary,
@@ -53,9 +57,20 @@ function SessionGate() {
           <Stack.Screen name="people" options={{ title: t.peopleTitle, headerBackTitle: t.back }} />
           <Stack.Screen name="connections" options={{ title: t.connectionsTitle, headerBackTitle: t.back }} />
           <Stack.Screen name="user/[id]" options={{ title: '', headerBackTitle: t.back }} />
+          <Stack.Screen name="messages" options={{ title: t.dmTitle, headerBackTitle: t.back }} />
+          <Stack.Screen name="dm/[id]" options={{ title: '', headerBackTitle: t.back }} />
+          <Stack.Screen name="report" options={{ presentation: 'modal', title: t.reportTitle }} />
+          <Stack.Screen name="blocked" options={{ title: t.blockedTitle, headerBackTitle: t.back }} />
         </Stack>
+        </MessagesProvider>
         </ProfileProvider>
       </GroupsProvider>
     </ActivityProvider>
   );
+}
+
+/** 알림을 눌러 앱이 열리면 해당 대화방으로 이동 */
+function NotificationRouting() {
+  useNotificationRouting();
+  return null;
 }

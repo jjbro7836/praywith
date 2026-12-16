@@ -106,3 +106,38 @@ export type Connection = {
   responded_at: string | null;
   avatar_url: string | null;
 };
+
+/** my_dm_threads 뷰 한 줄 (대화 목록) */
+export type DmThread = {
+  id: string;
+  other_id: string;
+  other_name: string | null;
+  other_avatar_url: string | null;
+  status: 'active' | 'request';
+  is_incoming_request: boolean;
+  is_outgoing_request: boolean;
+  created_at: string;
+  last_message_at: string | null;
+  last_message: string | null;
+  last_is_mine: boolean;
+  unread_count: number;
+};
+
+/** dm_messages 한 줄 */
+export type DmMessage = {
+  id: string;
+  thread_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+};
+
+/** my_blocks 뷰 한 줄 */
+export type BlockedUser = {
+  user_id: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  created_at: string;
+};
+
+export type ReportReason = 'spam' | 'proselytizing' | 'harassment' | 'inappropriate' | 'other';
