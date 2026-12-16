@@ -2,6 +2,7 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router
 import { useCallback, useState } from 'react';
 import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import { PersonRow } from '../../components/PersonRow';
 import { PrayerCard } from '../../components/PrayerCard';
 import { useActivity } from '../../lib/activity';
 import { shareInvite, useGroups } from '../../lib/groups';
@@ -12,7 +13,9 @@ import { supabase } from '../../lib/supabase';
 import { colors } from '../../lib/theme';
 import type { PrayerItem } from '../../lib/types';
 
-/** 그룹 화면: 초대하기, 그룹 기도제목, 나가기. 주소: /group/<id> */
+type Member = { user_id: string; role: 'owner' | 'member'; display_name: string | null; avatar_url: string | null };
+
+/** 그룹 화면: 초대하기, 멤버, 그룹 기도제목, 나가기. 주소: /group/<id> */
 export default function GroupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const session = useSession();
@@ -23,6 +26,8 @@ export default function GroupScreen() {
   const [items, setItems] = useState<PrayerItem[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [showAllMembers, setShowAllMembers] = useState(false);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -35,6 +40,26 @@ export default function GroupScreen() {
       .limit(100);
     setError(loadError?.message ?? null);
     if (data) setItems(data as PrayerItem[]);
+    const { data: rows } = await supabase
+      .from('group_members')
+      .select('user_id, role, joined_at, profiles(display_name, avatar_url)')
+      .eq('group_id', id)
+      .order('joined_at', { ascending: true });
+    if (rows) {
+      type Row = {
+        user_id: string;
+        role: 'owner' | 'member';
+        profiles: { display_name: string | null; avatar_url: string | null } | null;
+      };
+      setMembers(
+        (rows as unknown as Row[]).map((r) => ({
+          user_id: r.user_id,
+          role: r.role,
+          display_name: r.profiles?.display_name ?? null,
+          avatar_url: r.profiles?.avatar_url ?? null,
+        })),
+      );
+    }
     setRefreshing(false);
   }, [id]);
 
@@ -121,6 +146,28 @@ export default function GroupScreen() {
                 </Pressable>
                 <Text style={styles.hint}>{t.inviteHint}</Text>
               </View>
+              {members.length > 0 && (
+                <View style={styles.card}>
+                  <Text style={styles.sectionTitle}>
+                    {t.groupMembersTitle} {members.length}
+                  </Text>
+                  <Text style={styles.hint}>{t.groupMembersHint}</Text>
+                  {(showAllMembers ? members : members.slice(0, 5)).map((m) => (
+                    <PersonRow
+                      key={m.user_id}
+                      userId={m.user_id}
+                      name={m.user_id === session.user.id ? `${m.display_name || t.someone} (${t.me})` : m.display_name}
+                      avatarUrl={m.avatar_url}
+                      sub={m.role === 'owner' ? t.owner : null}
+                    />
+                  ))}
+                  {!showAllMembers && members.length > 5 && (
+                    <Pressable onPress={() => setShowAllMembers(true)} hitSlop={6}>
+                      <Text style={styles.link}>{t.showAll(members.length)}</Text>
+                    </Pressable>
+                  )}
+                </View>
+              )}
               <Pressable
                 style={styles.composer}
                 onPress={() => router.push({ pathname: '/write', params: { groupId: group.id } })}
@@ -171,6 +218,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   kakaoText: { color: '#191919', fontWeight: '700', fontSize: 16 },
+  sectionTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  link: { fontSize: 14, fontWeight: '600', color: colors.primary, paddingTop: 4 },
   hint: { fontSize: 12, color: colors.muted, lineHeight: 18 },
   composer: { backgroundColor: colors.card, borderRadius: 16, padding: 16 },
   composerText: { fontSize: 16, color: colors.placeholder },

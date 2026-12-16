@@ -4,6 +4,7 @@ import { Tabs } from 'expo-router/tabs';
 import { StyleSheet, View } from 'react-native';
 
 import { useActivity } from '../../lib/activity';
+import { useMessages } from '../../lib/messages';
 import { useMyProfile } from '../../lib/profile';
 import { t } from '../../lib/i18n';
 import { colors } from '../../lib/theme';
@@ -19,6 +20,8 @@ function tabIcon(on: IconName, off: IconName) {
 export default function TabsLayout() {
   const { newCount } = useActivity();
   const { receivedCount } = useMyProfile();
+  const { unreadCount, requests } = useMessages();
+  const meBadge = receivedCount + unreadCount + requests.length;
 
   return (
     <Tabs
@@ -78,7 +81,7 @@ export default function TabsLayout() {
         options={{
           title: t.tabMe,
           tabBarIcon: tabIcon('person-circle', 'person-circle-outline'),
-          tabBarBadge: receivedCount > 0 ? receivedCount : undefined,
+          tabBarBadge: meBadge > 0 ? (meBadge > 99 ? '99+' : meBadge) : undefined,
         }}
       />
     </Tabs>
